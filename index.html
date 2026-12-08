@@ -828,7 +828,7 @@ try {
             <button class="btn small ghost" id="cal-next" aria-label="Mois suivant">›</button>
           </div>
           <div class="mini-grid" id="cal"></div>
-          <div class="legend" id="cal-filtre"><span><i class="lr"></i>Session confirmée</span></div>
+          <div class="legend" id="cal-filtre"><span><i class="lr"></i>Session</span></div>
           <div class="mois-liste" id="mois-liste"></div>
           <button class="btn" id="cal-open" style="width:100%;margin-top:12px">⤢ Ouvrir le grand calendrier</button>
           <div class="day-detail hidden" id="day-detail"></div>
@@ -1739,7 +1739,8 @@ function renderListe() {
 // Ce qui est affiché sur les calendriers (mémorisé sur l'appareil)
 // Calendriers : uniquement les sessions confirmées (statut Confirmée, ou Terminée = session déjà passée)
 const calF = { sessions: true, contacts: false, fins: false, modifs: false, annulees: false };
-const surCalendrier = (i) => i.statut === "confirmee" || i.statut === "terminee";
+// Calendriers : toutes les sessions placées, quel que soit le statut (sauf annulées), uniquement aux dates des sessions
+const surCalendrier = (i) => i.statut !== "annulee";
 function renderCalendrier() {
   const y = mois.getFullYear(), m = mois.getMonth();
   $("cal-title").textContent = mois.toLocaleDateString(LOC(), { month: "long", year: "numeric" });
@@ -1920,7 +1921,7 @@ function grilleHoraire(jours, entetes) {
   let html = `<div class="wk" style="--n:${jours.length};--hh:${HH}px">`;
   if (entetes) html += `<div class="wk-corner"></div>` + jours.map((d) => `<div class="wk-head ${d === t ? "today" : ""}" data-jour-ouvrir="${d}" title="🕐 Voir la journée">${parse(d).toLocaleDateString(LOC(), { weekday: "short" }).replace(".", "")} <b>${parse(d).getDate()}</b></div>`).join("");
   html += `<div class="wk-allday-l">Sans horaire</div>` + donnees.map((j) => `<div class="wk-allday ${j.d === t ? "today" : ""}" data-jour="${j.d}">`
-    + j.sans.map((x) => `<div class="wk-chip ${x.i.statut === "annulee" ? "annulee" : ""}" data-drag="${x.i.id}" data-jour="${j.d}" data-duree="60" style="--rc:${respCouleur(x.i.resp)}" title="${titre(x.i)} · ${qui(x.i)} · ${placeeTexte(x.i, j.d)}"><span translate="no">${esc(x.i.client || x.i.titre)}</span>${x.i.statut === "annulee" ? ` <span class="tag-ann">Annulée</span>` : ""}</div>`).join("")
+    + j.sans.map((x) => `<div class="wk-chip ${x.i.statut === "annulee" ? "annulee" : ""}" data-drag="${x.i.id}" data-jour="${j.d}" data-duree="60" style="--rc:${respCouleur(x.i.resp)}" title="${titre(x.i)} · ${qui(x.i)}"><span translate="no">${esc(x.i.client || x.i.titre)}</span>${x.i.statut === "annulee" ? ` <span class="tag-ann">Annulée</span>` : ""}</div>`).join("")
     + j.autres.map((i) => `<div class="wk-chip ${i.date_fin === j.d ? "fin" : "contact"}" data-id="${i.id}"><span translate="no">${i.date_fin === j.d ? "✓" : "☎"} ${esc(i.client || i.titre)}</span></div>`).join("")
     + `</div>`).join("");
   let lignes = ""; for (let h = h0; h < h1; h++) lignes += `<div class="wk-hl">${fmtH(hm(h * 60))}</div>`;
@@ -1928,8 +1929,8 @@ function grilleHoraire(jours, entetes) {
   html += donnees.map((j) => `<div class="wk-col ${j.d === t ? "today" : ""} ${flash.days.has(j.d) ? "pulse" : ""}" data-jour="${j.d}" data-h0="${h0}" data-h1="${h1}" style="height:${(h1 - h0) * HH}px">`
     + j.avec.map((x) => `<div class="wk-ev ${estClos(x.i) ? "closed" : ""} ${x.i.statut === "annulee" ? "annulee" : ""} ${flash.ids.has(x.i.id) ? "flash" : ""}" data-drag="${x.i.id}" data-jour="${j.d}" data-duree="${x.b - x.a}"
         style="--rc:${respCouleur(x.i.resp)};top:${(x.a / 60 - h0) * HH + 1}px;height:${Math.max(22, (x.b - x.a) / 60 * HH - 2)}px;left:calc(${(100 / j.nCol) * x.col}% + 2px);width:calc(${100 / j.nCol}% - 4px)"
-        title="${plageDe(x.i, j.d)} · ${esc(x.i.client || "")}${titreSess(x.i, j.d) ? " « " + esc(titreSess(x.i, j.d)) + " »" : ""} ${titre(x.i) ? "— " + titre(x.i) : ""} · ${qui(x.i)} · ${statutLabel(x.i.statut)} · ${placeeTexte(x.i, j.d)}">
-        ${x.i.statut === "annulee" ? `<span class="tag-ann">Annulée</span> ` : ""}<span class="wk-t">${plageDe(x.i, j.d)}</span> <b translate="no">${esc(x.i.client || x.i.titre)}</b>${titreSess(x.i, j.d) ? `<small class="wk-st">« ${esc(titreSess(x.i, j.d))} »</small>` : ""}<small>${titre(x.i)}${titre(x.i) ? " · " : ""}${qui(x.i)}</small><small class="wk-pl">${placeeTexte(x.i, j.d)}</small></div>`).join("")
+        title="${plageDe(x.i, j.d)} · ${esc(x.i.client || "")}${titreSess(x.i, j.d) ? " « " + esc(titreSess(x.i, j.d)) + " »" : ""} ${titre(x.i) ? "— " + titre(x.i) : ""} · ${qui(x.i)} · ${statutLabel(x.i.statut)}">
+        ${x.i.statut === "annulee" ? `<span class="tag-ann">Annulée</span> ` : ""}<span class="wk-t">${plageDe(x.i, j.d)}</span> <b translate="no">${esc(x.i.client || x.i.titre)}</b>${titreSess(x.i, j.d) ? `<small class="wk-st">« ${esc(titreSess(x.i, j.d))} »</small>` : ""}<small>${titre(x.i)}${titre(x.i) ? " · " : ""}${qui(x.i)}</small></div>`).join("")
     + (j.d === t && mNow >= h0 * 60 && mNow <= h1 * 60 ? `<div class="wk-now" style="top:${(mNow / 60 - h0) * HH}px"></div>` : "")
     + `</div>`).join("");
   return html + `</div>`;
@@ -2092,7 +2093,7 @@ function renderClient() {
         <div class="cl-list">${sessions.length ? sessions.map(({ i, d }) => `
           <div class="cl-sess ${d < t ? "past" : ""}" data-id="${i.id}" data-goto="${d}">
             <span class="rbadge" style="--rc:${respCouleur(i.resp)}">${esc((i.resp || "?")[0])}</span>
-            <b>${fmtDate(d)}</b><span>${jourSemaine(d)}${plageDe(i, d) ? " · <b>" + plageDe(i, d) + "</b>" : ""} · ${relJour(d)}<small class="pl"> · ${placeeTexte(i, d)}</small>${titreSess(i, d) ? " · <i>« " + esc(titreSess(i, d)) + " »</i>" : ""}${i.titre && i.titre !== i.client ? " · " + esc(i.titre) : ""}</span>
+            <b>${fmtDate(d)}</b><span>${jourSemaine(d)}${plageDe(i, d) ? " · <b>" + plageDe(i, d) + "</b>" : ""} · ${relJour(d)}${titreSess(i, d) ? " · <i>« " + esc(titreSess(i, d)) + " »</i>" : ""}${i.titre && i.titre !== i.client ? " · " + esc(i.titre) : ""}</span>
           </div>`).join("") : `<div class="none">Aucune session.</div>`}</div>
       </div>
     </div>
@@ -2140,7 +2141,7 @@ function renderDetailJour(resa, contact, modif, fin) {
   ];
   box.innerHTML = `<div class="dd-title">${parse(jourSel).toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" })}</div>`
     + (lignes.length ? lignes.map(({ i, t, l }) => `<div class="dd-item s-${i.statut}" data-id="${i.id}"><span class="tag ${t}">${l}</span>${respBadge(i.resp)}<span class="dd-name" translate="no">${esc(i.client || i.titre)}</span></div>`
-        + (t === "r" ? `<div class="dd-pl">${placeeTexte(i, jourSel)}</div>` : "")).join("")
+      ).join("")
       : `<div class="none">Rien ce jour-là.</div>`)
     + `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn small primary" id="dd-jour">🕐 Voir la journée</button><button class="btn small" id="dd-new">+ Session ce jour</button></div>`;
   box.classList.remove("hidden");
