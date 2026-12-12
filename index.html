@@ -3323,7 +3323,7 @@ function contributions() {
     const lignes = (i.prestations || []).length ? i.prestations : prix > 0 ? [{ k: "nd", l: "Non détaillé", q: 1, u: "", pu: prix, par: i.resp }] : [];
     lignes.forEach((l, n) => {
       const f = totalLigne(l); if (!f) return;
-      const parL = HORS_PARTS[l.k] || (respConnu(l.par) ? l.par : respConnu(i.resp) ? i.resp : ""), sansResp = parL === SANS_RESP;   // pas de responsable = sans ingénieur
+      const parL = HORS_PARTS[l.k] || (respConnu(l.par) ? l.par : respConnu(i.resp) ? i.resp : ""), sansResp = parL === SANS_RESP || i.resp === SANS_RESP;   // pas de responsable = toute la session sans ingénieur
       out.push({ i, n, cle: `${i.id}:${l.k === "nd" ? "nd" : n}`, date: dateRef(i), video: !!HORS_PARTS[l.k] || sansResp, par: sansResp ? HORS_PARTS.sans_inge : parL, k: l.k, l: l.l, q: num(l.q) || 0, u: l.u, facture: f, encaisse: deuxDec(f * ratio) });
     });
   }
