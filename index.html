@@ -686,6 +686,40 @@ try {
   .pt-court { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
   .pt-court .chip { cursor: default; font-size: 13px; color: var(--muted); }
   body.aide .pt-court { display: none; }
+  .tk-wrap { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .tk-side { padding: 12px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+  .tk-side h4 { margin: 12px 6px 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .tk-side h4 button { margin-left: auto; }
+  .tk-nav { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: none; background: none; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 15px; color: var(--text); }
+  .tk-nav:hover { background: var(--soft); } .tk-nav.on { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-weight: 700; }
+  .tk-nav .n { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .tk-dos { margin-top: 6px; }
+  .tk-dos > .tk-nav { font-weight: 700; }
+  .tk-dos .tk-nav.liste { padding-left: 24px; }
+  .tk-mini { height: 4px; border-radius: 2px; background: var(--line); width: 36px; overflow: hidden; flex: none; } .tk-mini i { display: block; height: 100%; background: var(--ok); }
+  .tk-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  #tk-main > .cl-sum { margin-bottom: 14px; }
+  .tk-head h2 { margin: 0; font-size: 24px; }
+  .tk-meta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .tk-meta select, .tk-meta input { width: auto; padding: 6px 9px; font-size: 14px; }
+  .tk-add { display: flex; gap: 8px; margin-bottom: 12px; } .tk-add input { flex: 1; }
+  .tk-grp { margin-bottom: 14px; }
+  .tk-grp > p { margin: 0 0 6px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .tk-t { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); margin-bottom: 6px; }
+  .tk-t.fait .tk-ti { text-decoration: line-through; color: var(--muted); }
+  .tk-t input[type=checkbox] { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--ok); cursor: pointer; }
+  .tk-ti { cursor: pointer; font-weight: 600; } .tk-ti small { display: block; font-weight: 400; color: var(--muted); white-space: pre-wrap; }
+  .tk-tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; align-items: center; font-size: 12px; }
+  .tk-tags .late { color: var(--danger); font-weight: 700; }
+  .tk-edit { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .tk-edit .tout { grid-column: 1 / -1; } .tk-edit label { margin-bottom: 2px; font-size: 12px; }
+  .tk-edit input, .tk-edit select, .tk-edit textarea { padding: 6px 8px; font-size: 14px; }
+  .tk-edit textarea { min-height: 60px; }
+  .tk-pr { display: inline-block; padding: 1px 8px; border-radius: 999px; font-weight: 700; }
+  .tk-pr.haute { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+  .tk-pr.basse { color: var(--muted); }
+  .tk-st { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--card)); white-space: nowrap; }
+  @media (max-width: 860px) { .tk-wrap { grid-template-columns: 1fr; } .tk-side { position: static; max-height: none; } .tk-edit { grid-template-columns: 1fr 1fr; } }
   .sv-box { max-width: 760px; }
   #sv-body { display: block; }
   #sv-body > * + * { margin-top: 14px; }
@@ -791,10 +825,17 @@ try {
 
   <!-- Application -->
   <main class="hidden" id="app">
-    <nav class="pages" id="pages"><a href="#" data-page="accueil">📅 Réservations</a><a href="#suivi" data-page="suivi">👥 Suivi clients</a><a href="#parts" data-page="parts">💸 Parts & remboursements</a></nav>
+    <nav class="pages" id="pages"><a href="#" data-page="accueil">📅 Réservations</a><a href="#suivi" data-page="suivi">👥 Suivi clients</a><a href="#taches" data-page="taches">✅ Tâches</a><a href="#parts" data-page="parts">💸 Parts & remboursements</a></nav>
+    <section class="hidden" id="page-taches">
+      <div class="tk-wrap">
+        <aside class="tk-side card" id="tk-side"></aside>
+        <div class="tk-main" id="tk-main"></div>
+      </div>
+    </section>
     <section class="hidden" id="page-suivi">
       <div class="toolbar" style="margin-bottom:12px"><h2 style="margin:0;font-size:24px">👥 Suivi clients</h2><span style="flex:1"></span>
-        <button class="btn primary" id="sv-new" type="button">+ Nouveau contact</button></div>
+        </div>
+      <form class="tk-add" id="sv-add-form" style="max-width:720px"><input type="text" id="sv-add" list="sv-dl" autocomplete="off" placeholder="Ajouter un client : choisis un client existant ou écris un nouveau nom"><datalist id="sv-dl"></datalist><button class="btn primary" type="submit">+ Ajouter au suivi</button></form>
       <div class="toolbar" style="margin-bottom:10px">
         <input type="search" id="sv-q" placeholder="Rechercher un client, un commentaire…" style="flex:1 1 240px">
         <select id="sv-resp" style="width:auto"></select>
@@ -1063,7 +1104,7 @@ const EN = {
   "Contact": "Contact", "Statut": "Status", "Responsable *": "Owner *", "Responsable": "Owner", "Choisir…": "Choose…", "Choisir un responsable…": "Choose an owner…", "Ajouter": "Add",
   "Demandes actives": "Active requests", "Sessions sous 7 jours": "Sessions within 7 days", "Reste à encaisser": "Left to collect",
   "Toutes": "All", "Actives": "Active", "💰 À encaisser": "💰 To collect",
-  "Nouvelle": "New", "En cours": "In progress", "En attente": "On hold", "Confirmée": "Confirmed", "Terminée": "Finished", "Annulée": "Cancelled", "Session confirmée": "Confirmed session", "💰 Prestations, prix & paiement": "💰 Services, price & payment", "+ Prestation": "+ Service", "Fait par…": "Done by…", "Calculé à partir des prestations": "Calculated from the services", "Nom de la prestation": "Service name", "Enregistrement": "Recording", "Mix basique": "Basic mix", "Mix Pro": "Pro mix", "Master": "Master", "Prod sur mesure": "Custom production", "Autre (prix libre, remise…)": "Other (free price, discount…)", "Non détaillé": "Not itemised", "Tarifs des prestations (CHF)": "Service rates (CHF)", "🔁 Remboursements": "🔁 Reimbursements", "💸 Parts & remboursements": "💸 Shares & reimbursements", "Parts des responsables": "Owners' shares", "🔎 Contrôles": "🔎 Checks", "👥 Suivi clients": "👥 Client follow-up", "+ Nouveau contact": "+ New contact", "Rechercher un client, un commentaire…": "Search a client, a comment…", "Tous": "All", "🔔 À relancer": "🔔 To follow up", "📞 À contacter": "📞 To contact", "⏳ Attente de réponse": "⏳ Waiting for reply", "💬 En discussion": "💬 In discussion", "🔁 Veut revenir": "🔁 Wants to come back", "⭐ Client fidèle": "⭐ Loyal client", "✖ Pas intéressé": "✖ Not interested", "— Pas encore suivi": "— Not followed yet", "— Pas encore suivis": "— Not followed yet", "Statut & actions": "Status & actions", "Prochaine action": "Next action", "Dernier commentaire": "Last comment", "Sessions": "Sessions", "Aucun client pour ce filtre.": "No client for this filter.", "📅 Réservations du client": "📅 Client bookings", "Statut": "Status", "Qui s'en occupe": "Who handles it", "Actions": "Actions", "Date de relance": "Follow-up date", "Contact": "Contact", "Supprimer le suivi": "Delete follow-up", "Commentaires": "Comments", "Ajouter": "Add", "Aucun commentaire pour l'instant.": "No comments yet.", "Commentaire ajouté": "Comment added", "Supprimer ce commentaire ?": "Delete this comment?", "Supprimer le suivi et les commentaires de ce client ?": "Delete this client's follow-up and comments?", "Nom du client ou du contact": "Client or contact name", "Ouvrir le suivi →": "Open follow-up →", "➕ Ajouter au suivi": "➕ Add to follow-up", "👥 Pas dans le suivi clients": "👥 Not in client follow-up", "Veut revenir": "Wants to come back", "À contacter": "To contact", "Relancer": "Follow up", "Envoyer un devis": "Send a quote", "Proposer une formule": "Offer a package", "Envoyer les fichiers": "Send the files", "Demander un avis": "Ask for a review", "Inviter à un événement": "Invite to an event", "Exclure": "Exclude", "↩ Remettre": "↩ Put back", "exclue de la dette": "excluded from the debt", "remise dans la dette": "put back in the debt", "Ne pas compter cette session pour cette dette": "Do not count this session for this debt", "Titre de la session (facultatif), ex. : voix titre 2": "Session title (optional), e.g. vocals track 2", "Titre de la session": "Session title", "depuis le début": "since the start", "Rembourse avec": "Repays with", "100 % du montant des prestations": "100 % of the services amount", "La part du responsable seulement (30 / 40 / 50 %)": "Only the owner's share (30 / 40 / 50 %)", "ℹ️ Aide": "ℹ️ Help", "Afficher / masquer les explications": "Show / hide explanations", "À verser": "To pay", "📅 Réservations": "📅 Bookings", "Versements par mois": "Payouts by month", "Total généré": "Total generated", "Total versé": "Total paid", "Reste à verser": "Left to pay", "Reste à lui verser": "Left to pay them", "Trop versé": "Overpaid", "Généré": "Generated", "Versé": "Paid", "En attente du client": "Waiting for the client", "Mois": "Month", "Musique HT": "Music excl. VAT", "Rembourse une dette": "Repays a debt", "Part responsable": "Owner share", "Part NoName": "NoName share", "Paiement client": "Client payment", "Pas encore payé": "Not paid yet", "Historique des versements": "Payout history", "Versé le": "Paid on", "Pour le mois": "For month", "Déjà vérifiés": "Already checked", "✓ Vérifié": "✓ Checked", "↩ Rouvrir": "↩ Reopen", "Master prix préférentiel": "Master (preferential price)", "Prod sur mesure (exception)": "Custom production (exception)", "Supprimer la facture": "Delete invoice", "Son numéro ne sera pas réutilisé.": "Its number will not be reused.", "supprimée": "deleted", "Montant TTC": "Amount incl. VAT", "Supprimer cette facture": "Delete this invoice", "Détail par session": "Detail by session", "Formule": "Package", "Prix HT": "Price excl. VAT", "Remboursement": "Reimbursement", "Parts responsables": "Owners' shares", "À lui verser (client a payé)": "To pay them (client has paid)", "✓ Versé": "✓ Paid", "Montant versé à": "Amount paid to", "Annuler ce versement ?": "Cancel this payment?", "Aucun versement enregistré.": "No payments recorded.", "Parts des responsables (%)": "Owners' shares (%)", "Formule simple": "Simple package", "Avec mix / master / > heures": "With mix / master / > hours", "Formule simple : max. d'heures": "Simple package: max. hours", "🔁 Remboursements à NoName": "🔁 Reimbursements to NoName", "⬇ Remboursements (CSV)": "⬇ Reimbursements (CSV)", "+ Nouvelle dette": "+ New debt", "Total dû à NoName": "Total owed to NoName", "Déjà remboursé": "Already reimbursed", "Reste à rembourser": "Left to reimburse", "Nouvelle dette envers NoName": "New debt to NoName", "Modifier la dette": "Edit debt", "Libellé *": "Label *", "Session / client concerné (facultatif)": "Related session / client (optional)", "Tarif (CHF / h)": "Rate (CHF / h)", "Montant dû (CHF) *": "Amount owed (CHF) *", "Revenus comptés à partir du": "Revenue counted from", "Part du revenu remboursée (%)": "Share of revenue used (%)", "Revenu pris en compte": "Revenue taken into account", "Encaissé (payé par le client)": "Collected (paid by the client)", "Répartition": "Split", "Commune : tout le revenu des responsables compte": "Shared: all owners' revenue counts", "Parts égales : chacun rembourse sa part avec son revenu": "Equal shares: each repays their share with their revenue", "Responsables concernés": "Owners concerned", "Note": "Note", "Annuler": "Cancel", "✏ Modifier": "✏ Edit", "Sa part": "Their share", "Revenu compté": "Revenue counted", "Revenu compté (HT)": "Revenue counted (excl. VAT)", "Montant HT": "Amount excl. VAT", "Facturé HT": "Invoiced excl. VAT", "Encaissé HT": "Collected excl. VAT", "Remboursé (sessions)": "Reimbursed (sessions)", "Versé à la main": "Paid manually", "Contribution": "Contribution", "Fait par": "Done by", "Compté": "Counted", "+ Versement": "+ Payment", "Tous": "All", "Note (facultatif)": "Note (optional)", "Montant (CHF)": "Amount (CHF)", "Soldé ✓": "Settled ✓", "Supprimer cette dette et ses versements ?": "Delete this debt and its payments?", "Retirer ce versement ?": "Remove this payment?", "⬇ Détail par responsable (CSV)": "⬇ Detail by owner (CSV)", "Enreg. (h)": "Rec. (h)", "Mix": "Mix", "Prod": "Prod", "Autres": "Other", "Part du facturé": "Share of invoiced", "Quantité": "Quantity", "Prix unitaire": "Unit price", "E-mail du client": "Client e-mail", "Lien CRM": "CRM link", "Adresse du client (pour la facture)": "Client address (for the invoice)", "🧾 Générer la facture": "🧾 Generate invoice", "🖨 Imprimer / PDF": "🖨 Print / PDF", "✉ Envoyer par e-mail": "✉ Send by e-mail", "🧾 Factures": "🧾 Invoices", "Coordonnées sur les factures": "Details shown on invoices", "Nom de l'entreprise": "Company name", "Rue": "Street", "N°": "No.", "NPA": "Postcode", "Ville": "City", "E-mail": "E-mail", "Téléphone": "Phone", "N° IDE / TVA (ex. CHE-123.456.789 TVA)": "UID / VAT no. (e.g. CHE-123.456.789 VAT)", "IBAN (pour la QR-facture)": "IBAN (for the QR-bill)", "TVA ajoutée sur les factures (%)": "VAT added on invoices (%)", "À payer par le client": "To be paid by the client", "sans TVA": "no VAT", "Sans TVA (le prix est final, pas de TVA facturée)": "No VAT (final price, no VAT charged)", "Enregistrement heures creuses": "Off-peak recording", "Prix hors TVA (CHF)": "Price excl. VAT (CHF)", "Vidéo": "Video", "Session sans ingénieur": "Session without engineer", "🔑 Sans ingénieur": "🔑 Without engineer", "Facturé au client, mais hors parts des responsables et hors remboursements": "Billed to the client, but excluded from owners' shares and reimbursements", "Beatmaking": "Beatmaking", "Vocal tuning / coaching": "Vocal tuning / coaching", "Direction artistique": "Artistic direction", "Prod / beatmaking (exception)": "Prod / beatmaking (exception)", "Projet sur devis": "Quoted project", "Projet EP": "EP project", "🎬 Secteur vidéo": "🎬 Video department", "Facturé au client, mais hors parts des responsables (secteur musique)": "Billed to the client, but excluded from owners' shares (music department)", "Prestations qui remboursent": "Services that reimburse", "Au choix : je coche les prestations": "Hand-picked: I tick the services", "Prioritaire : le revenu des sessions rembourse d'abord la dette": "Priority: session revenue repays the debt first", "Automatique : tout le revenu depuis une date": "Automatic: all revenue since a date", "Compté": "Counted", "Délai de paiement (jours)": "Payment term (days)", "Texte en bas de facture (facultatif)": "Invoice footer text (optional)", "⬇ Factures (CSV)": "⬇ Invoices (CSV)", "Aucune facture pour l'instant.": "No invoices yet.", "Par": "By", "Ouvrir": "Open", "Facture": "Invoice", "Ouvrir dans le CRM": "Open in the CRM", "Enregistre d'abord la demande, puis génère la facture.": "Save the request first, then generate the invoice.", "Indique d'abord le prix total.": "Enter the total price first.", "Adresse e-mail invalide, ex. nom@exemple.ch": "Invalid e-mail address, e.g. name@example.ch", "Le lien CRM doit commencer par https://": "The CRM link must start with https://", "✓ IBAN valide": "✓ Valid IBAN", "⚠ IBAN invalide": "⚠ Invalid IBAN", "Pour un PDF : Imprimer → « Enregistrer en PDF ».": "For a PDF: Print → “Save as PDF”.", "Le NPA doit avoir 4 chiffres": "The postcode must have 4 digits", "Annulées": "Cancelled",
+  "Nouvelle": "New", "En cours": "In progress", "En attente": "On hold", "Confirmée": "Confirmed", "Terminée": "Finished", "Annulée": "Cancelled", "Session confirmée": "Confirmed session", "💰 Prestations, prix & paiement": "💰 Services, price & payment", "+ Prestation": "+ Service", "Fait par…": "Done by…", "Calculé à partir des prestations": "Calculated from the services", "Nom de la prestation": "Service name", "Enregistrement": "Recording", "Mix basique": "Basic mix", "Mix Pro": "Pro mix", "Master": "Master", "Prod sur mesure": "Custom production", "Autre (prix libre, remise…)": "Other (free price, discount…)", "Non détaillé": "Not itemised", "Tarifs des prestations (CHF)": "Service rates (CHF)", "🔁 Remboursements": "🔁 Reimbursements", "💸 Parts & remboursements": "💸 Shares & reimbursements", "Parts des responsables": "Owners' shares", "🔎 Contrôles": "🔎 Checks", "✅ Tâches": "✅ Tasks", "📊 Tous les projets": "📊 All projects", "👤 Mes tâches": "👤 My tasks", "⏰ En retard / 7 jours": "⏰ Late / 7 days", "📋 Toutes les tâches": "📋 All tasks", "Dossiers": "Folders", "Sans dossier": "No folder", "+ Nouvelle liste / projet": "+ New list / project", "Projets en cours": "Projects in progress", "Tâches ouvertes": "Open tasks", "En retard": "Late", "Faites cette semaine": "Done this week", "Projet": "Project", "Dossier": "Folder", "Avancement": "Progress", "Échéance": "Due date", "Qui": "Who", "Titre": "Title", "Priorité": "Priority", "Notes": "Notes", "Liste": "List", "À faire": "To do", "Fait": "Done", "Normale": "Normal", "🔴 Haute": "🔴 High", "⚪ Basse": "⚪ Low", "💡 Idée": "💡 Idea", "🚧 En cours": "🚧 In progress", "⏸ En pause": "⏸ On hold", "✅ Terminé": "✅ Done", "+ Ajouter une tâche (Entrée)": "+ Add a task (Enter)", "Nom de la liste / du projet": "List / project name", "Nom du dossier": "Folder name", "Nouveau nom du dossier": "New folder name", "Nouveau nom de la liste": "New list name", "Supprimer ce dossier ? Ses listes sont gardées (sans dossier).": "Delete this folder? Its lists are kept (no folder).", "Supprimer cette liste et toutes ses tâches ?": "Delete this list and all its tasks?", "Supprimer cette tâche ?": "Delete this task?", "+ Ajouter au suivi": "+ Add to follow-up", "Ajouter un client : choisis un client existant ou écris un nouveau nom": "Add a client: pick an existing client or type a new name", "👥 Suivi clients": "👥 Client follow-up", "+ Nouveau contact": "+ New contact", "Rechercher un client, un commentaire…": "Search a client, a comment…", "Tous": "All", "🔔 À relancer": "🔔 To follow up", "📞 À contacter": "📞 To contact", "⏳ Attente de réponse": "⏳ Waiting for reply", "💬 En discussion": "💬 In discussion", "🔁 Veut revenir": "🔁 Wants to come back", "⭐ Client fidèle": "⭐ Loyal client", "✖ Pas intéressé": "✖ Not interested", "— Pas encore suivi": "— Not followed yet", "— Pas encore suivis": "— Not followed yet", "Statut & actions": "Status & actions", "Prochaine action": "Next action", "Dernier commentaire": "Last comment", "Sessions": "Sessions", "Aucun client pour ce filtre.": "No client for this filter.", "📅 Réservations du client": "📅 Client bookings", "Statut": "Status", "Qui s'en occupe": "Who handles it", "Actions": "Actions", "Date de relance": "Follow-up date", "Contact": "Contact", "Supprimer le suivi": "Delete follow-up", "Commentaires": "Comments", "Ajouter": "Add", "Aucun commentaire pour l'instant.": "No comments yet.", "Commentaire ajouté": "Comment added", "Supprimer ce commentaire ?": "Delete this comment?", "Supprimer le suivi et les commentaires de ce client ?": "Delete this client's follow-up and comments?", "Nom du client ou du contact": "Client or contact name", "Ouvrir le suivi →": "Open follow-up →", "➕ Ajouter au suivi": "➕ Add to follow-up", "👥 Pas dans le suivi clients": "👥 Not in client follow-up", "Veut revenir": "Wants to come back", "À contacter": "To contact", "Relancer": "Follow up", "Envoyer un devis": "Send a quote", "Proposer une formule": "Offer a package", "Envoyer les fichiers": "Send the files", "Demander un avis": "Ask for a review", "Inviter à un événement": "Invite to an event", "Exclure": "Exclude", "↩ Remettre": "↩ Put back", "exclue de la dette": "excluded from the debt", "remise dans la dette": "put back in the debt", "Ne pas compter cette session pour cette dette": "Do not count this session for this debt", "Titre de la session (facultatif), ex. : voix titre 2": "Session title (optional), e.g. vocals track 2", "Titre de la session": "Session title", "depuis le début": "since the start", "Rembourse avec": "Repays with", "100 % du montant des prestations": "100 % of the services amount", "La part du responsable seulement (30 / 40 / 50 %)": "Only the owner's share (30 / 40 / 50 %)", "ℹ️ Aide": "ℹ️ Help", "Afficher / masquer les explications": "Show / hide explanations", "À verser": "To pay", "📅 Réservations": "📅 Bookings", "Versements par mois": "Payouts by month", "Total généré": "Total generated", "Total versé": "Total paid", "Reste à verser": "Left to pay", "Reste à lui verser": "Left to pay them", "Trop versé": "Overpaid", "Généré": "Generated", "Versé": "Paid", "En attente du client": "Waiting for the client", "Mois": "Month", "Musique HT": "Music excl. VAT", "Rembourse une dette": "Repays a debt", "Part responsable": "Owner share", "Part NoName": "NoName share", "Paiement client": "Client payment", "Pas encore payé": "Not paid yet", "Historique des versements": "Payout history", "Versé le": "Paid on", "Pour le mois": "For month", "Déjà vérifiés": "Already checked", "✓ Vérifié": "✓ Checked", "↩ Rouvrir": "↩ Reopen", "Master prix préférentiel": "Master (preferential price)", "Prod sur mesure (exception)": "Custom production (exception)", "Supprimer la facture": "Delete invoice", "Son numéro ne sera pas réutilisé.": "Its number will not be reused.", "supprimée": "deleted", "Montant TTC": "Amount incl. VAT", "Supprimer cette facture": "Delete this invoice", "Détail par session": "Detail by session", "Formule": "Package", "Prix HT": "Price excl. VAT", "Remboursement": "Reimbursement", "Parts responsables": "Owners' shares", "À lui verser (client a payé)": "To pay them (client has paid)", "✓ Versé": "✓ Paid", "Montant versé à": "Amount paid to", "Annuler ce versement ?": "Cancel this payment?", "Aucun versement enregistré.": "No payments recorded.", "Parts des responsables (%)": "Owners' shares (%)", "Formule simple": "Simple package", "Avec mix / master / > heures": "With mix / master / > hours", "Formule simple : max. d'heures": "Simple package: max. hours", "🔁 Remboursements à NoName": "🔁 Reimbursements to NoName", "⬇ Remboursements (CSV)": "⬇ Reimbursements (CSV)", "+ Nouvelle dette": "+ New debt", "Total dû à NoName": "Total owed to NoName", "Déjà remboursé": "Already reimbursed", "Reste à rembourser": "Left to reimburse", "Nouvelle dette envers NoName": "New debt to NoName", "Modifier la dette": "Edit debt", "Libellé *": "Label *", "Session / client concerné (facultatif)": "Related session / client (optional)", "Tarif (CHF / h)": "Rate (CHF / h)", "Montant dû (CHF) *": "Amount owed (CHF) *", "Revenus comptés à partir du": "Revenue counted from", "Part du revenu remboursée (%)": "Share of revenue used (%)", "Revenu pris en compte": "Revenue taken into account", "Encaissé (payé par le client)": "Collected (paid by the client)", "Répartition": "Split", "Commune : tout le revenu des responsables compte": "Shared: all owners' revenue counts", "Parts égales : chacun rembourse sa part avec son revenu": "Equal shares: each repays their share with their revenue", "Responsables concernés": "Owners concerned", "Note": "Note", "Annuler": "Cancel", "✏ Modifier": "✏ Edit", "Sa part": "Their share", "Revenu compté": "Revenue counted", "Revenu compté (HT)": "Revenue counted (excl. VAT)", "Montant HT": "Amount excl. VAT", "Facturé HT": "Invoiced excl. VAT", "Encaissé HT": "Collected excl. VAT", "Remboursé (sessions)": "Reimbursed (sessions)", "Versé à la main": "Paid manually", "Contribution": "Contribution", "Fait par": "Done by", "Compté": "Counted", "+ Versement": "+ Payment", "Tous": "All", "Note (facultatif)": "Note (optional)", "Montant (CHF)": "Amount (CHF)", "Soldé ✓": "Settled ✓", "Supprimer cette dette et ses versements ?": "Delete this debt and its payments?", "Retirer ce versement ?": "Remove this payment?", "⬇ Détail par responsable (CSV)": "⬇ Detail by owner (CSV)", "Enreg. (h)": "Rec. (h)", "Mix": "Mix", "Prod": "Prod", "Autres": "Other", "Part du facturé": "Share of invoiced", "Quantité": "Quantity", "Prix unitaire": "Unit price", "E-mail du client": "Client e-mail", "Lien CRM": "CRM link", "Adresse du client (pour la facture)": "Client address (for the invoice)", "🧾 Générer la facture": "🧾 Generate invoice", "🖨 Imprimer / PDF": "🖨 Print / PDF", "✉ Envoyer par e-mail": "✉ Send by e-mail", "🧾 Factures": "🧾 Invoices", "Coordonnées sur les factures": "Details shown on invoices", "Nom de l'entreprise": "Company name", "Rue": "Street", "N°": "No.", "NPA": "Postcode", "Ville": "City", "E-mail": "E-mail", "Téléphone": "Phone", "N° IDE / TVA (ex. CHE-123.456.789 TVA)": "UID / VAT no. (e.g. CHE-123.456.789 VAT)", "IBAN (pour la QR-facture)": "IBAN (for the QR-bill)", "TVA ajoutée sur les factures (%)": "VAT added on invoices (%)", "À payer par le client": "To be paid by the client", "sans TVA": "no VAT", "Sans TVA (le prix est final, pas de TVA facturée)": "No VAT (final price, no VAT charged)", "Enregistrement heures creuses": "Off-peak recording", "Prix hors TVA (CHF)": "Price excl. VAT (CHF)", "Vidéo": "Video", "Session sans ingénieur": "Session without engineer", "🔑 Sans ingénieur": "🔑 Without engineer", "Facturé au client, mais hors parts des responsables et hors remboursements": "Billed to the client, but excluded from owners' shares and reimbursements", "Beatmaking": "Beatmaking", "Vocal tuning / coaching": "Vocal tuning / coaching", "Direction artistique": "Artistic direction", "Prod / beatmaking (exception)": "Prod / beatmaking (exception)", "Projet sur devis": "Quoted project", "Projet EP": "EP project", "🎬 Secteur vidéo": "🎬 Video department", "Facturé au client, mais hors parts des responsables (secteur musique)": "Billed to the client, but excluded from owners' shares (music department)", "Prestations qui remboursent": "Services that reimburse", "Au choix : je coche les prestations": "Hand-picked: I tick the services", "Prioritaire : le revenu des sessions rembourse d'abord la dette": "Priority: session revenue repays the debt first", "Automatique : tout le revenu depuis une date": "Automatic: all revenue since a date", "Compté": "Counted", "Délai de paiement (jours)": "Payment term (days)", "Texte en bas de facture (facultatif)": "Invoice footer text (optional)", "⬇ Factures (CSV)": "⬇ Invoices (CSV)", "Aucune facture pour l'instant.": "No invoices yet.", "Par": "By", "Ouvrir": "Open", "Facture": "Invoice", "Ouvrir dans le CRM": "Open in the CRM", "Enregistre d'abord la demande, puis génère la facture.": "Save the request first, then generate the invoice.", "Indique d'abord le prix total.": "Enter the total price first.", "Adresse e-mail invalide, ex. nom@exemple.ch": "Invalid e-mail address, e.g. name@example.ch", "Le lien CRM doit commencer par https://": "The CRM link must start with https://", "✓ IBAN valide": "✓ Valid IBAN", "⚠ IBAN invalide": "⚠ Invalid IBAN", "Pour un PDF : Imprimer → « Enregistrer en PDF ».": "For a PDF: Print → “Save as PDF”.", "Le NPA doit avoir 4 chiffres": "The postcode must have 4 digits", "Annulées": "Cancelled",
   "Rechercher un client, une demande…": "Search a client, a request…", "Tous les responsables": "All owners", "⚠ Non assignées": "⚠ Unassigned", "⚠ À assigner": "⚠ Unassigned", "À assigner": "Unassigned", "à assigner": "unassigned",
   "Tri : prochaine session": "Sort: next session", "Tri : dernière modification": "Sort: last change", "Tri : dernier contact": "Sort: last contact", "Tri : client A → Z": "Sort: client A → Z", "Tri : reste à payer": "Sort: amount due", "Tri : date de fin (récentes d'abord)": "Sort: end date (newest first)",
   "Trier": "Sort", "Filtrer par responsable": "Filter by owner",
@@ -1602,7 +1643,7 @@ async function charger() {
     items = demoLoad() || demoSeed();
     demoSave();
   }
-  await Promise.all([chargerPaiements(), chargerFacturation(), chargerRemb(), chargerParts(), chargerSuivi()]);
+  await Promise.all([chargerPaiements(), chargerFacturation(), chargerRemb(), chargerParts(), chargerSuivi(), chargerTaches()]);
   render();
 }
 
@@ -1669,6 +1710,9 @@ function abonnerTempsReel() {
       render(true);
       if (editId === p.new.id) { $("d-info").textContent = infoLine(p.new) + " · modifiée par un membre"; $("e-paye").value = num(p.new.paye) || ""; majPaybox(); }
     })
+    .on("postgres_changes", { event: "*", schema: "public", table: "taches_dossiers" }, (p) => tTempsReel("dossier", p))
+    .on("postgres_changes", { event: "*", schema: "public", table: "taches_listes" }, (p) => tTempsReel("liste", p))
+    .on("postgres_changes", { event: "*", schema: "public", table: "taches" }, (p) => tTempsReel("tache", p))
     .on("postgres_changes", { event: "*", schema: "public", table: "suivi_clients" }, (p) => {
       if (p.eventType === "DELETE") suivis = suivis.filter((x) => x.id !== p.old.id);
       else suivis = [p.new, ...suivis.filter((x) => x.id !== p.new.id)];
@@ -2242,6 +2286,7 @@ function render(anim = false) {
   renderAdmin();
   renderParts();
   renderSuivi(); renderSuiviFiche();
+  renderTaches();
 }
 
 function allerAuMois(s) { const d = parse(s); mois = new Date(d.getFullYear(), d.getMonth(), 1); }
@@ -2707,12 +2752,46 @@ $("e-pay-liste").addEventListener("click", async (e) => {
 });
 $("e-crm").oninput = majCrm;
 window.addEventListener("hashchange", afficherPage);
+$("page-taches").addEventListener("click", async (e) => {
+  const v = e.target.closest("[data-tk-vue]"); if (v && !e.target.closest("button[data-tk-suppr], input, select")) return tChoisir(v.dataset.tkVue, v.dataset.tkId || null);
+  if (e.target.closest("[data-tk-new-dossier]")) { const n = prompt(tr("Nom du dossier"), ""); if (n && n.trim()) { const d = await tEcrire("dossier", null, { nom: n.trim(), ordre: tDossiers.length }); if (d) tChoisir("dossier", d.id); } return; }
+  const nl = e.target.closest("[data-tk-new-liste]"); if (nl) return tNouvelleListe(nl.dataset.tkNewListe);
+  const rd = e.target.closest("[data-tk-ren-dossier]"); if (rd) { const d = tDossiers.find((x) => x.id === rd.dataset.tkRenDossier); const n = prompt(tr("Nouveau nom du dossier"), d.nom); if (n && n.trim()) tEcrire("dossier", d.id, { nom: n.trim() }); return; }
+  const sd = e.target.closest("[data-tk-suppr-dossier]"); if (sd) { if (confirm(tr("Supprimer ce dossier ? Ses listes sont gardées (sans dossier)."))) { await tSuppr("dossier", sd.dataset.tkSupprDossier); tChoisir("projets"); } return; }
+  const rl = e.target.closest("[data-tk-ren-liste]"); if (rl) { const l = tListes.find((x) => x.id === rl.dataset.tkRenListe); const n = prompt(tr("Nouveau nom de la liste"), l.nom); if (n && n.trim()) tEcrire("liste", l.id, { nom: n.trim() }); return; }
+  const sl = e.target.closest("[data-tk-suppr-liste]"); if (sl) { if (confirm(tr("Supprimer cette liste et toutes ses tâches ?"))) { await tSuppr("liste", sl.dataset.tkSupprListe); tChoisir("projets"); } return; }
+  const ck = e.target.closest("[data-tk-fait]"); if (ck) { const fait = ck.checked; return tEcrire("tache", ck.dataset.tkFait, { statut: fait ? "fait" : "a-faire", fait_le: fait ? new Date().toISOString() : null }); }
+  const ou = e.target.closest("[data-tk-ouvrir]"); if (ou) { tEdit = tEdit === ou.dataset.tkOuvrir ? null : ou.dataset.tkOuvrir; renderTaches(); return; }
+  if (e.target.closest("[data-tk-fermer]")) { tEdit = null; renderTaches(); return; }
+  const st = e.target.closest("[data-tk-suppr]"); if (st) { if (confirm(tr("Supprimer cette tâche ?"))) { tEdit = null; tSuppr("tache", st.dataset.tkSuppr); } return; }
+  if (e.target.closest("[data-tk-faits]")) { tFaits = !tFaits; renderTaches(); }
+});
+$("page-taches").addEventListener("change", (e) => {
+  const f = e.target.dataset.tkF; if (f) { const id = e.target.closest("[data-tache]").dataset.tache, val = e.target.value;
+    const patch = { [f]: f === "echeance" ? val || null : val };
+    if (f === "statut") patch.fait_le = val === "fait" ? new Date().toISOString() : null;
+    if (f === "titre" && !val.trim()) return renderTaches();
+    return tEcrire("tache", id, patch); }
+  const g = e.target.dataset.tlF; if (g && tVue.v === "liste") return tEcrire("liste", tVue.id, { [g]: (g === "echeance" || g === "dossier_id") ? e.target.value || null : e.target.value });
+});
+$("page-taches").addEventListener("submit", async (e) => {
+  if (e.target.id !== "tk-add") return; e.preventDefault();
+  const titre = $("tk-add-t").value.trim(); if (!titre) return $("tk-add-t").focus();
+  await tEcrire("tache", null, { liste_id: tVue.id, titre, statut: "a-faire", priorite: "normale", resp: $("tk-add-r").value, echeance: $("tk-add-d").value || null });
+  $("tk-add-t")?.focus();
+});
 $("sv-chips").addEventListener("click", (e) => { const b = e.target.closest("[data-svf]"); if (b) { svF.statut = b.dataset.svf; renderSuivi(); } });
 $("sv-q").addEventListener("input", (e) => { svF.q = e.target.value; renderSuivi(); });
 $("sv-resp").innerHTML = `<option value="">Tous les responsables</option>` + RESPS.map((r) => `<option>${r.v}</option>`).join("");
 $("sv-resp").addEventListener("change", (e) => { svF.resp = e.target.value; renderSuivi(); });
 $("sv-liste").addEventListener("click", (e) => { const tr_ = e.target.closest("[data-sv]"); if (tr_) ouvrirSuivi(tr_.dataset.sv); });
-$("sv-new").onclick = () => { const n = prompt(tr("Nom du client ou du contact")); if (n && n.trim()) ouvrirSuivi(n.trim()); };
+$("sv-add-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = $("sv-add").value.trim(); if (!v) return $("sv-add").focus();
+  // nom exact d'un client existant si on l'a tapé avec une autre casse
+  const existant = [...new Set(items.map((i) => (i.client || i.titre || "").trim()))].find((n) => cleNom(n) === cleNom(v));
+  $("sv-add").value = ""; ouvrirSuivi(existant || v);
+});
 $("sv-close").onclick = fermerSuivi;
 $("sv-fiche").onclick = () => { const n = svOuvert; fermerSuivi(); ouvrirClient(n); };
 $("cl-body").addEventListener("click", (e) => { const a = e.target.closest("[data-ouvrir-suivi]"); if (a) { e.preventDefault(); e.stopPropagation(); const n = $("cl-title").textContent; fermerClient(); ouvrirSuivi(n); } }, true);
@@ -3503,6 +3582,163 @@ function exporterRemb() {
     dettes.flatMap((x) => x.resps.map((r) => [x.d.libelle, x.d.client, x.montant.toFixed(2), x.rembourse.toFixed(2), x.reste.toFixed(2), r, x.parResp[r].revenu.toFixed(2), x.parResp[r].auto.toFixed(2), x.parResp[r].manuel.toFixed(2)])));
 }
 
+// ---------- Tâches : dossiers > listes (projets) > tâches ----------
+const TL_STATUTS = [
+  { v: "idee", l: "💡 Idée", c: "var(--muted)" }, { v: "en-cours", l: "🚧 En cours", c: "var(--accent)" },
+  { v: "pause", l: "⏸ En pause", c: "var(--warn)" }, { v: "termine", l: "✅ Terminé", c: "var(--ok)" },
+];
+const T_STATUTS = [{ v: "a-faire", l: "À faire" }, { v: "en-cours", l: "En cours" }, { v: "fait", l: "Fait" }];
+const T_PRIOS = [{ v: "haute", l: "🔴 Haute" }, { v: "normale", l: "Normale" }, { v: "basse", l: "⚪ Basse" }];
+let tDossiers = [], tListes = [], tTaches = [], tVue = { v: "projets", id: null }, tFaits = false, tEdit = null;
+const T_KEY = "noname-taches";
+const T_TABLES = { dossier: "taches_dossiers", liste: "taches_listes", tache: "taches" };
+const tTab = (k) => (k === "dossier" ? tDossiers : k === "liste" ? tListes : tTaches);
+const tSet = (k, v) => { if (k === "dossier") tDossiers = v; else if (k === "liste") tListes = v; else tTaches = v; };
+try { tVue = JSON.parse(localStorage.getItem("noname-taches-vue")) || tVue; } catch {}
+async function chargerTaches() {
+  if (!sb) { try { const d = JSON.parse(localStorage.getItem(T_KEY)) || {}; tDossiers = d.dossiers || []; tListes = d.listes || []; tTaches = d.taches || []; } catch {} return; }
+  try {
+    const [d, l, t] = await Promise.all([sb.from("taches_dossiers").select("*").order("ordre").order("cree_le"), sb.from("taches_listes").select("*").order("ordre").order("cree_le"), sb.from("taches").select("*").order("cree_le")]);
+    if (!d.error) tDossiers = d.data || []; if (!l.error) tListes = l.data || []; if (!t.error) tTaches = t.data || [];
+  } catch {}
+}
+const tDemo = () => { try { localStorage.setItem(T_KEY, JSON.stringify({ dossiers: tDossiers, listes: tListes, taches: tTaches })); } catch {} };
+async function tEcrire(k, id, patch) {
+  const maintenant = new Date().toISOString(), ligne = { ...patch, modifie_par: userEmail || "", ...(k !== "dossier" ? { maj_le: maintenant } : {}) };
+  let row;
+  if (sb) {
+    const { data, error } = id ? await sb.from(T_TABLES[k]).update(ligne).eq("id", id).select().single() : await sb.from(T_TABLES[k]).insert(ligne).select().single();
+    if (error) { toast("Erreur : " + error.message); return null; }
+    row = data;
+  } else {
+    row = id ? { ...tTab(k).find((x) => x.id === id), ...ligne } : { id: k[0] + Date.now() + Math.random().toString(36).slice(2, 6), cree_le: maintenant, ...ligne };
+  }
+  tSet(k, [...tTab(k).filter((x) => x.id !== row.id), row]);
+  if (!sb) tDemo();
+  renderTaches();
+  return row;
+}
+async function tSuppr(k, id) {
+  if (sb) { const { error } = await sb.from(T_TABLES[k]).delete().eq("id", id); if (error) { toast("Erreur : " + error.message); return false; } }
+  tSet(k, tTab(k).filter((x) => x.id !== id));
+  if (k === "liste") tTaches = tTaches.filter((t) => t.liste_id !== id);
+  if (k === "dossier") tListes = tListes.map((l) => (l.dossier_id === id ? { ...l, dossier_id: null } : l));
+  if (!sb) tDemo();
+  renderTaches();
+  return true;
+}
+function tTempsReel(k, p) {
+  if (p.eventType === "DELETE") tSet(k, tTab(k).filter((x) => x.id !== p.old.id));
+  else tSet(k, [...tTab(k).filter((x) => x.id !== p.new.id), p.new]);
+  renderTaches();
+}
+const tAvancement = (listeId) => { const ts = tTaches.filter((t) => t.liste_id === listeId), f = ts.filter((t) => t.statut === "fait").length; return { total: ts.length, faits: f, pct: ts.length ? Math.round(f / ts.length * 100) : 0 }; };
+const tRetard = (t) => t.statut !== "fait" && t.echeance && t.echeance < today();
+const tTriDos = (a, b) => (a.ordre || 0) - (b.ordre || 0) || (a.cree_le || "").localeCompare(b.cree_le || "");
+const tTriTaches = (a, b) => ({ haute: 0, normale: 1, basse: 2 }[a.priorite] - { haute: 0, normale: 1, basse: 2 }[b.priorite]) || (a.echeance || "9999").localeCompare(b.echeance || "9999") || (a.cree_le || "").localeCompare(b.cree_le || "");
+function tChoisir(v, id = null) { tVue = { v, id }; tEdit = null; try { localStorage.setItem("noname-taches-vue", JSON.stringify(tVue)); } catch {} renderTaches(); }
+function tacheHtml(t, avecListe) {
+  const l = tListes.find((x) => x.id === t.liste_id), ouvert = tEdit === t.id;
+  const tags = [
+    t.statut === "en-cours" ? `<span class="tk-st" style="--c:var(--accent)">En cours</span>` : "",
+    t.priorite !== "normale" ? `<span class="tk-pr ${t.priorite}">${t.priorite === "haute" ? "Haute" : "Basse"}</span>` : "",
+    t.resp ? `<span class="pill r" style="--rc:${respCouleur(t.resp)};font-size:12px;padding:1px 8px">${esc(t.resp)}</span>` : "",
+    t.echeance ? `<span class="${tRetard(t) ? "late" : ""}">📅 ${fmtDate(t.echeance).slice(0, 5)}${tRetard(t) ? " · en retard" : ""}</span>` : "",
+    avecListe && l ? `<span style="color:var(--muted)">${esc(l.nom)}</span>` : "",
+  ].filter(Boolean).join("");
+  return `<div class="tk-t ${t.statut === "fait" ? "fait" : ""}" data-tache="${t.id}">
+    <input type="checkbox" data-tk-fait="${t.id}" ${t.statut === "fait" ? "checked" : ""} aria-label="Fait">
+    <div class="tk-ti" data-tk-ouvrir="${t.id}">${esc(t.titre)}${t.notes && !ouvert ? `<small>${esc(t.notes.length > 120 ? t.notes.slice(0, 120) + "…" : t.notes)}</small>` : ""}</div>
+    <div class="tk-tags">${tags}</div>
+    ${ouvert ? `<div class="tk-edit">
+      <div class="tout"><label>Titre</label><input type="text" data-tk-f="titre" value="${esc(t.titre)}"></div>
+      <div><label>Statut</label><select data-tk-f="statut">${T_STATUTS.map((x) => `<option value="${x.v}" ${x.v === t.statut ? "selected" : ""}>${x.l}</option>`).join("")}</select></div>
+      <div><label>Priorité</label><select data-tk-f="priorite">${T_PRIOS.map((x) => `<option value="${x.v}" ${x.v === t.priorite ? "selected" : ""}>${x.l}</option>`).join("")}</select></div>
+      <div><label>Qui</label><select data-tk-f="resp"><option value="">—</option>${RESPS.map((r) => `<option ${r.v === t.resp ? "selected" : ""}>${r.v}</option>`).join("")}</select></div>
+      <div><label>Échéance</label><input type="date" data-tk-f="echeance" value="${t.echeance || ""}"></div>
+      <div class="tout"><label>Notes</label><textarea data-tk-f="notes" placeholder="Détails, liens, ce qu'il reste à faire…">${esc(t.notes || "")}</textarea></div>
+      <div class="tout" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><div style="flex:1;min-width:180px"><label>Liste</label><select data-tk-f="liste_id">${tListes.map((x) => `<option value="${x.id}" ${x.id === t.liste_id ? "selected" : ""}>${esc(x.nom)}</option>`).join("")}</select></div>
+        <button type="button" class="btn small danger" data-tk-suppr="${t.id}">Supprimer</button><button type="button" class="btn small primary" data-tk-fermer>OK</button></div>
+    </div>` : ""}
+  </div>`;
+}
+function renderTaches() {
+  if ($("page-taches").classList.contains("hidden")) return;
+  const moi = userEmail || prenom(), ouvertes = tTaches.filter((t) => t.statut !== "fait");
+  const nav = (v, id, label, n, extra = "") => `<button type="button" class="tk-nav ${tVue.v === v && (tVue.id || null) === (id || null) ? "on" : ""} ${v === "liste" ? "liste" : ""}" data-tk-vue="${v}" data-tk-id="${id || ""}">${label}${extra}${n !== "" ? `<span class="n">${n}</span>` : ""}</button>`;
+  const listeNav = (l) => { const a = tAvancement(l.id); return nav("liste", l.id, `${l.statut === "termine" ? "✅" : "📁"} ${esc(l.nom)}`, a.total ? `${a.faits}/${a.total}` : "", `<span class="tk-mini" style="margin-left:auto"><i style="width:${a.pct}%"></i></span>`); };
+  const sansDossier = tListes.filter((l) => !l.dossier_id || !tDossiers.some((d) => d.id === l.dossier_id)).sort(tTriDos);
+  $("tk-side").innerHTML = `
+    ${nav("projets", null, "📊 Tous les projets", tListes.length)}
+    ${nav("mes", null, "👤 Mes tâches", ouvertes.filter((t) => t.resp && t.resp === moi).length)}
+    ${nav("retard", null, "⏰ En retard / 7 jours", ouvertes.filter((t) => t.echeance && t.echeance <= isoDay(new Date(Date.now() + 7 * 864e5))).length)}
+    ${nav("toutes", null, "📋 Toutes les tâches", ouvertes.length)}
+    <h4>Dossiers <button type="button" class="btn small" data-tk-new-dossier title="Nouveau dossier">+</button></h4>
+    ${[...tDossiers].sort(tTriDos).map((d) => `<div class="tk-dos">${nav("dossier", d.id, `🗂 ${esc(d.nom)}`, tListes.filter((l) => l.dossier_id === d.id).length)}
+      ${tListes.filter((l) => l.dossier_id === d.id).sort(tTriDos).map(listeNav).join("")}</div>`).join("") || `<div class="none" style="padding:4px 8px;font-size:14px">Crée un dossier (ex. « Studio », « Marketing », « Artistes »).</div>`}
+    ${sansDossier.length ? `<div class="tk-dos"><div class="tk-nav" style="cursor:default;color:var(--muted)">Sans dossier</div>${sansDossier.map(listeNav).join("")}</div>` : ""}
+    <button type="button" class="btn small" style="width:100%;margin-top:10px" data-tk-new-liste="">+ Nouvelle liste / projet</button>`;
+  let html = "";
+  const groupes = (ts, avecListe) => {
+    const visibles = ts.filter((t) => tFaits || t.statut !== "fait");
+    const parStatut = T_STATUTS.map((s) => ({ s, ts: visibles.filter((t) => t.statut === s.v).sort(tTriTaches) })).filter((g) => g.ts.length);
+    const nbFaits = ts.filter((t) => t.statut === "fait").length;
+    return (parStatut.map((g) => `<div class="tk-grp"><p>${g.s.l} (${g.ts.length})</p>${g.ts.map((t) => tacheHtml(t, avecListe)).join("")}</div>`).join("") || `<div class="none" style="margin-bottom:10px">Aucune tâche${tFaits ? "" : " ouverte"}.</div>`)
+      + (nbFaits ? `<button type="button" class="btn small ghost" data-tk-faits>${tFaits ? "Masquer" : "Afficher"} les tâches faites (${nbFaits})</button>` : "");
+  };
+  const tableProjets = (ls) => ls.length ? `<div class="card side-list"><table class="ad-table"><thead><tr><th>Projet</th><th>Dossier</th><th>Statut</th><th style="width:22%">Avancement</th><th>Reste</th><th>Échéance</th><th>Qui</th></tr></thead><tbody>
+    ${ls.map((l) => { const a = tAvancement(l.id), st = TL_STATUTS.find((x) => x.v === l.statut) || TL_STATUTS[1], d = tDossiers.find((x) => x.id === l.dossier_id), retard = l.statut !== "termine" && l.echeance && l.echeance < today();
+      return `<tr data-tk-vue="liste" data-tk-id="${l.id}" style="cursor:pointer"><td><b>${esc(l.nom)}</b></td><td>${d ? esc(d.nom) : "—"}</td><td><span class="tk-st" style="--c:${st.c}">${st.l}</span></td>
+        <td><div style="display:flex;align-items:center;gap:6px"><div class="bar" style="flex:1;margin:0"><i style="width:${a.pct}%;background:var(--ok)"></i></div><small>${a.pct} %</small></div></td>
+        <td>${a.total ? `${a.total - a.faits} / ${a.total}` : "—"}</td><td class="${retard ? "neg" : ""}">${l.echeance ? fmtDate(l.echeance) : "—"}</td><td>${l.resp ? esc(l.resp) : "—"}</td></tr>`; }).join("")}
+  </tbody></table></div>` : `<div class="card" style="padding:16px"><div class="none">Aucun projet pour l'instant. Crée un dossier puis une liste (un projet), et ajoutes-y des tâches.</div></div>`;
+  const trieProjets = (ls) => [...ls].sort((a, b) => (a.statut === "termine") - (b.statut === "termine") || (a.echeance || "9999").localeCompare(b.echeance || "9999") || tTriDos(a, b));
+  if (tVue.v === "liste" && !tListes.some((l) => l.id === tVue.id)) tVue = { v: "projets", id: null };
+  if (tVue.v === "dossier" && !tDossiers.some((d) => d.id === tVue.id)) tVue = { v: "projets", id: null };
+  if (tVue.v === "projets") {
+    const enCours = tListes.filter((l) => l.statut === "en-cours");
+    html = `<div class="tk-head"><h2>📊 Tous les projets</h2></div>
+      <div class="cl-sum" style="grid-template-columns:repeat(4,1fr)">
+        <div class="card kpi"><div class="v">${enCours.length}</div><div class="l">Projets en cours</div></div>
+        <div class="card kpi"><div class="v">${ouvertes.length}</div><div class="l">Tâches ouvertes</div></div>
+        <div class="card kpi"><div class="v ${ouvertes.filter(tRetard).length ? "red" : ""}">${ouvertes.filter(tRetard).length}</div><div class="l">En retard</div></div>
+        <div class="card kpi"><div class="v green">${tTaches.filter((t) => t.statut === "fait" && t.fait_le && t.fait_le.slice(0, 10) >= isoDay(new Date(Date.now() - 7 * 864e5))).length}</div><div class="l">Faites cette semaine</div></div>
+      </div>${tableProjets(trieProjets(tListes))}`;
+  } else if (tVue.v === "dossier") {
+    const d = tDossiers.find((x) => x.id === tVue.id);
+    html = `<div class="tk-head"><h2>🗂 ${esc(d.nom)}</h2><span style="flex:1"></span>
+      <button type="button" class="btn small" data-tk-new-liste="${d.id}">+ Nouvelle liste / projet</button>
+      <button type="button" class="btn small" data-tk-ren-dossier="${d.id}">✏ Renommer</button><button type="button" class="btn small danger" data-tk-suppr-dossier="${d.id}">Supprimer</button></div>
+      ${tableProjets(trieProjets(tListes.filter((l) => l.dossier_id === d.id)))}`;
+  } else if (tVue.v === "liste") {
+    const l = tListes.find((x) => x.id === tVue.id), a = tAvancement(l.id);
+    html = `<div class="tk-head"><h2>📁 ${esc(l.nom)}</h2><span style="flex:1"></span>
+        <button type="button" class="btn small" data-tk-ren-liste="${l.id}">✏ Renommer</button><button type="button" class="btn small danger" data-tk-suppr-liste="${l.id}">Supprimer</button></div>
+      <div class="tk-meta">
+        <select data-tl-f="statut" aria-label="Statut du projet">${TL_STATUTS.map((x) => `<option value="${x.v}" ${x.v === l.statut ? "selected" : ""}>${x.l}</option>`).join("")}</select>
+        <select data-tl-f="dossier_id" aria-label="Dossier"><option value="">Sans dossier</option>${tDossiers.map((d) => `<option value="${d.id}" ${d.id === l.dossier_id ? "selected" : ""}>🗂 ${esc(d.nom)}</option>`).join("")}</select>
+        <select data-tl-f="resp" aria-label="Responsable du projet"><option value="">Responsable —</option>${RESPS.map((r) => `<option ${r.v === l.resp ? "selected" : ""}>${r.v}</option>`).join("")}</select>
+        <label style="display:flex;align-items:center;gap:6px;margin:0">Échéance <input type="date" data-tl-f="echeance" value="${l.echeance || ""}"></label>
+        <span style="flex:1"></span><b>${a.pct} %</b><small style="color:var(--muted)">${a.faits}/${a.total} faites</small>
+      </div>
+      <div class="bar big" style="margin-bottom:12px"><i style="width:${a.pct}%;background:var(--ok)"></i></div>
+      <textarea data-tl-f="description" placeholder="Description du projet, objectif, liens…" style="min-height:0;height:56px;margin-bottom:12px">${esc(l.description || "")}</textarea>
+      <form class="tk-add" id="tk-add"><input type="text" id="tk-add-t" placeholder="+ Ajouter une tâche (Entrée)" autocomplete="off"><select id="tk-add-r" style="width:auto"><option value="">Qui —</option>${RESPS.map((r) => `<option>${r.v}</option>`).join("")}</select><input type="date" id="tk-add-d" style="width:auto"><button class="btn primary" type="submit">Ajouter</button></form>
+      ${groupes(tTaches.filter((t) => t.liste_id === l.id), false)}`;
+  } else {
+    const titres = { mes: "👤 Mes tâches", retard: "⏰ En retard et 7 prochains jours", toutes: "📋 Toutes les tâches" };
+    const limite = isoDay(new Date(Date.now() + 7 * 864e5));
+    const ts = tTaches.filter((t) => tVue.v === "mes" ? t.resp && t.resp === moi : tVue.v === "retard" ? t.statut !== "fait" && t.echeance && t.echeance <= limite : true);
+    html = `<div class="tk-head"><h2>${titres[tVue.v]}</h2></div>${tVue.v === "mes" && !moi ? `<div class="none">Connecte-toi avec ton profil pour voir tes tâches.</div>` : groupes(ts, true)}`;
+  }
+  $("tk-main").innerHTML = html;
+}
+async function tNouvelleListe(dossierId) {
+  const nom = prompt(tr("Nom de la liste / du projet"), ""); if (!nom || !nom.trim()) return;
+  const row = await tEcrire("liste", null, { nom: nom.trim(), dossier_id: dossierId || (tVue.v === "dossier" ? tVue.id : null) || null, statut: "en-cours", ordre: tListes.length });
+  if (row) tChoisir("liste", row.id);
+}
+
 // ---------- Suivi clients (actions, relances, commentaires) ----------
 const SV_STATUTS = [
   { v: "a-contacter", l: "📞 À contacter", c: "var(--accent)" },
@@ -3544,6 +3780,9 @@ function renderSuivi() {
   const aRelancer = tous.filter((c) => c.rel && c.rel <= t && c.sv?.statut !== "pas-interesse");
   const chips = [{ v: "", l: "Tous", n: tous.length }, { v: "relancer", l: "🔔 À relancer", n: aRelancer.length },
     ...SV_STATUTS.map((x) => ({ v: x.v, l: x.l, n: tous.filter((c) => c.sv?.statut === x.v).length }))];
+  const dejaSuivis = new Set(suivis.map((x) => cleNom(x.client)));
+  const existants = [...new Map(items.filter((i) => (i.client || i.titre)).map((i) => [cleNom(i.client || i.titre), (i.client || i.titre).trim()])).entries()].filter(([k]) => !dejaSuivis.has(k)).map(([, n]) => n).sort((a, b) => a.localeCompare(b));
+  $("sv-dl").innerHTML = existants.map((n) => `<option value="${esc(n)}"></option>`).join("");
   $("sv-chips").innerHTML = chips.map((c) => `<button type="button" class="chip ${svF.statut === c.v ? "active" : ""}" data-svf="${c.v}">${esc(c.l)}<span class="n">${c.n}</span></button>`).join("");
   const q = svF.q.trim().toLowerCase();
   const liste = tous.filter((c) => {
@@ -3561,7 +3800,7 @@ function renderSuivi() {
         <td>${c.sv?.prochaine_action ? esc(c.sv.prochaine_action) : '<span class="none">—</span>'}${c.rel ? `<div class="sv-rel ${c.retard ? "retard" : c.auj ? "auj" : ""}">🔔 ${c.retard ? "en retard · " : c.auj ? "aujourd'hui · " : ""}${fmtDate(c.rel)}</div>` : ""}</td>
         <td class="sv-com">${c.dernierCom ? `${esc(c.dernierCom.texte.length > 140 ? c.dernierCom.texte.slice(0, 140) + "…" : c.dernierCom.texte)}<small>${esc(c.dernierCom.par || "")} · ${fmtDate(c.dernierCom.le.slice(0, 10))}</small>` : '<span class="none">—</span>'}</td>
         <td><small>${c.derniere ? "Dernière : " + fmtDate(c.derniere) : ""}${c.prochaine ? `${c.derniere ? "<br>" : ""}Prochaine : <b>${fmtDate(c.prochaine)}</b>` : ""}${c.facture ? `<br>${chf(c.facture)} HT` : ""}</small></td></tr>`; }).join("")}
-  </tbody></table></div>` : `<div class="card" style="padding:16px"><div class="none">${suivis.length ? "Aucun client pour ce filtre." : "Aucun client suivi pour l'instant. Ajoute ceux qui ont un réel intérêt avec « + Nouveau contact », ou depuis la fiche d'un client (« ➕ Ajouter au suivi »)."}</div></div>`;
+  </tbody></table></div>` : `<div class="card" style="padding:16px"><div class="none">${suivis.length ? "Aucun client pour ce filtre." : "Aucun client suivi pour l'instant. Ajoute ceux qui ont un réel intérêt avec le champ ci-dessus (client existant ou nouveau nom), ou depuis la fiche d'un client (« ➕ Ajouter au suivi »)."}</div></div>`;
 }
 function ouvrirSuivi(nom) {
   svOuvert = nom; $("suivibox").classList.remove("hidden"); renderSuiviFiche();
@@ -3709,15 +3948,17 @@ function calculerParts() {
 // Page « Parts & remboursements » (page à part, comme l'accueil)
 let ptOnglet = "parts";
 const pageParts = () => location.hash === "#parts";
-const PAGES = { "#parts": "parts", "#suivi": "suivi" };
+const PAGES = { "#parts": "parts", "#suivi": "suivi", "#taches": "taches" };
 function afficherPage() {
   const page = $("app").classList.contains("hidden") ? "accueil" : PAGES[location.hash] || "accueil";
   $("page-parts").classList.toggle("hidden", page !== "parts");
   $("page-suivi").classList.toggle("hidden", page !== "suivi");
+  $("page-taches").classList.toggle("hidden", page !== "taches");
   document.querySelector("#app > .layout").classList.toggle("hidden", page !== "accueil");
   document.querySelectorAll("#pages [data-page]").forEach((a) => a.classList.toggle("on", a.dataset.page === page));
   if (page === "parts") renderParts();
   if (page === "suivi") renderSuivi();
+  if (page === "taches") renderTaches();
   if (page !== "accueil") window.scrollTo(0, 0);
 }
 const nomPart = (r) => `<span class="pill r" style="--rc:${r === "À assigner" ? "var(--danger)" : respCouleur(r)}">${esc(r)}</span>`;
