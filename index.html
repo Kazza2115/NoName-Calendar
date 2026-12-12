@@ -686,6 +686,27 @@ try {
   .pt-court { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
   .pt-court .chip { cursor: default; font-size: 13px; color: var(--muted); }
   body.aide .pt-court { display: none; }
+  .sv-box { max-width: 760px; }
+  #sv-body { display: block; }
+  #sv-body > * + * { margin-top: 14px; }
+  #sv-com { height: 64px; min-height: 0; resize: vertical; }
+  #sv-body .update-row { align-items: flex-start; }
+  .sv-table td { vertical-align: top; }
+  .sv-table tr { cursor: pointer; }
+  .sv-table tr.retard td:first-child { box-shadow: inset 4px 0 0 var(--danger); }
+  .sv-st { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--card)); white-space: nowrap; }
+  .sv-tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); margin: 2px 4px 0 0; white-space: nowrap; }
+  .sv-com { font-size: 14px; } .sv-com small { color: var(--muted); display: block; }
+  .sv-rel { font-size: 13px; color: var(--muted); } .sv-rel.retard { color: var(--danger); font-weight: 700; } .sv-rel.auj { color: var(--warn); font-weight: 700; }
+  .sv-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .sv-form .field { margin: 0; } .sv-form .tout { grid-column: 1 / -1; }
+  .sv-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sv-actions button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 4px 11px; font-size: 14px; cursor: pointer; color: var(--text); }
+  .sv-actions button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .sv-fil { display: grid; gap: 8px; margin-top: 8px; }
+  .sv-c { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--card); }
+  .sv-c small { color: var(--muted); display: flex; gap: 8px; } .sv-c small button { margin-left: auto; border: none; background: none; color: var(--danger); cursor: pointer; }
+  .sv-c p { margin: 4px 0 0; white-space: pre-wrap; }
   .pages { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: -4px 0 18px; }
   .pages a { padding: 10px 16px; font-weight: 700; font-size: 16px; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; }
   .pages a:hover { color: var(--text); }
@@ -770,7 +791,17 @@ try {
 
   <!-- Application -->
   <main class="hidden" id="app">
-    <nav class="pages" id="pages"><a href="#" data-page="accueil">📅 Réservations</a><a href="#parts" data-page="parts">💸 Parts & remboursements</a></nav>
+    <nav class="pages" id="pages"><a href="#" data-page="accueil">📅 Réservations</a><a href="#suivi" data-page="suivi">👥 Suivi clients</a><a href="#parts" data-page="parts">💸 Parts & remboursements</a></nav>
+    <section class="hidden" id="page-suivi">
+      <div class="toolbar" style="margin-bottom:12px"><h2 style="margin:0;font-size:24px">👥 Suivi clients</h2><span style="flex:1"></span>
+        <button class="btn primary" id="sv-new" type="button">+ Nouveau contact</button></div>
+      <div class="toolbar" style="margin-bottom:10px">
+        <input type="search" id="sv-q" placeholder="Rechercher un client, un commentaire…" style="flex:1 1 240px">
+        <select id="sv-resp" style="width:auto"></select>
+      </div>
+      <div class="chips" id="sv-chips" style="margin-bottom:12px"></div>
+      <div id="sv-liste"></div>
+    </section>
     <section class="hidden" id="page-parts">
       <div class="toolbar" style="margin-bottom:14px"><h2 style="margin:0;font-size:24px">💸 Parts & remboursements</h2><span style="flex:1"></span>
         <button type="button" class="btn small aide-btn" title="Afficher / masquer les explications">ℹ️ Aide</button>
@@ -873,6 +904,17 @@ try {
 </div>
 
 <!-- Fiche client : toutes les demandes, sessions et paiements d'un client -->
+
+<div class="bigcal hidden" id="suivibox" role="dialog" aria-label="Suivi client">
+  <div class="bigcal-box sv-box">
+    <div class="bc-head">
+      <h2 id="sv-title" translate="no" style="min-width:0"></h2>
+      <button class="btn" id="sv-fiche" type="button">📅 Réservations du client</button>
+      <button class="btn" id="sv-close" style="margin-left:auto">✕ Fermer</button>
+    </div>
+    <div class="cl-body" id="sv-body"></div>
+  </div>
+</div>
 
 <div class="bigcal hidden" id="clientbox" role="dialog" aria-label="Fiche client">
   <div class="bigcal-box cl-box">
@@ -1021,7 +1063,7 @@ const EN = {
   "Contact": "Contact", "Statut": "Status", "Responsable *": "Owner *", "Responsable": "Owner", "Choisir…": "Choose…", "Choisir un responsable…": "Choose an owner…", "Ajouter": "Add",
   "Demandes actives": "Active requests", "Sessions sous 7 jours": "Sessions within 7 days", "Reste à encaisser": "Left to collect",
   "Toutes": "All", "Actives": "Active", "💰 À encaisser": "💰 To collect",
-  "Nouvelle": "New", "En cours": "In progress", "En attente": "On hold", "Confirmée": "Confirmed", "Terminée": "Finished", "Annulée": "Cancelled", "Session confirmée": "Confirmed session", "💰 Prestations, prix & paiement": "💰 Services, price & payment", "+ Prestation": "+ Service", "Fait par…": "Done by…", "Calculé à partir des prestations": "Calculated from the services", "Nom de la prestation": "Service name", "Enregistrement": "Recording", "Mix basique": "Basic mix", "Mix Pro": "Pro mix", "Master": "Master", "Prod sur mesure": "Custom production", "Autre (prix libre, remise…)": "Other (free price, discount…)", "Non détaillé": "Not itemised", "Tarifs des prestations (CHF)": "Service rates (CHF)", "🔁 Remboursements": "🔁 Reimbursements", "💸 Parts & remboursements": "💸 Shares & reimbursements", "Parts des responsables": "Owners' shares", "🔎 Contrôles": "🔎 Checks", "Exclure": "Exclude", "↩ Remettre": "↩ Put back", "exclue de la dette": "excluded from the debt", "remise dans la dette": "put back in the debt", "Ne pas compter cette session pour cette dette": "Do not count this session for this debt", "Titre de la session (facultatif), ex. : voix titre 2": "Session title (optional), e.g. vocals track 2", "Titre de la session": "Session title", "depuis le début": "since the start", "Rembourse avec": "Repays with", "100 % du montant des prestations": "100 % of the services amount", "La part du responsable seulement (30 / 40 / 50 %)": "Only the owner's share (30 / 40 / 50 %)", "ℹ️ Aide": "ℹ️ Help", "Afficher / masquer les explications": "Show / hide explanations", "À verser": "To pay", "📅 Réservations": "📅 Bookings", "Versements par mois": "Payouts by month", "Total généré": "Total generated", "Total versé": "Total paid", "Reste à verser": "Left to pay", "Reste à lui verser": "Left to pay them", "Trop versé": "Overpaid", "Généré": "Generated", "Versé": "Paid", "En attente du client": "Waiting for the client", "Mois": "Month", "Musique HT": "Music excl. VAT", "Rembourse une dette": "Repays a debt", "Part responsable": "Owner share", "Part NoName": "NoName share", "Paiement client": "Client payment", "Pas encore payé": "Not paid yet", "Historique des versements": "Payout history", "Versé le": "Paid on", "Pour le mois": "For month", "Déjà vérifiés": "Already checked", "✓ Vérifié": "✓ Checked", "↩ Rouvrir": "↩ Reopen", "Master prix préférentiel": "Master (preferential price)", "Prod sur mesure (exception)": "Custom production (exception)", "Supprimer la facture": "Delete invoice", "Son numéro ne sera pas réutilisé.": "Its number will not be reused.", "supprimée": "deleted", "Montant TTC": "Amount incl. VAT", "Supprimer cette facture": "Delete this invoice", "Détail par session": "Detail by session", "Formule": "Package", "Prix HT": "Price excl. VAT", "Remboursement": "Reimbursement", "Parts responsables": "Owners' shares", "À lui verser (client a payé)": "To pay them (client has paid)", "✓ Versé": "✓ Paid", "Montant versé à": "Amount paid to", "Annuler ce versement ?": "Cancel this payment?", "Aucun versement enregistré.": "No payments recorded.", "Parts des responsables (%)": "Owners' shares (%)", "Formule simple": "Simple package", "Avec mix / master / > heures": "With mix / master / > hours", "Formule simple : max. d'heures": "Simple package: max. hours", "🔁 Remboursements à NoName": "🔁 Reimbursements to NoName", "⬇ Remboursements (CSV)": "⬇ Reimbursements (CSV)", "+ Nouvelle dette": "+ New debt", "Total dû à NoName": "Total owed to NoName", "Déjà remboursé": "Already reimbursed", "Reste à rembourser": "Left to reimburse", "Nouvelle dette envers NoName": "New debt to NoName", "Modifier la dette": "Edit debt", "Libellé *": "Label *", "Session / client concerné (facultatif)": "Related session / client (optional)", "Tarif (CHF / h)": "Rate (CHF / h)", "Montant dû (CHF) *": "Amount owed (CHF) *", "Revenus comptés à partir du": "Revenue counted from", "Part du revenu remboursée (%)": "Share of revenue used (%)", "Revenu pris en compte": "Revenue taken into account", "Encaissé (payé par le client)": "Collected (paid by the client)", "Répartition": "Split", "Commune : tout le revenu des responsables compte": "Shared: all owners' revenue counts", "Parts égales : chacun rembourse sa part avec son revenu": "Equal shares: each repays their share with their revenue", "Responsables concernés": "Owners concerned", "Note": "Note", "Annuler": "Cancel", "✏ Modifier": "✏ Edit", "Sa part": "Their share", "Revenu compté": "Revenue counted", "Revenu compté (HT)": "Revenue counted (excl. VAT)", "Montant HT": "Amount excl. VAT", "Facturé HT": "Invoiced excl. VAT", "Encaissé HT": "Collected excl. VAT", "Remboursé (sessions)": "Reimbursed (sessions)", "Versé à la main": "Paid manually", "Contribution": "Contribution", "Fait par": "Done by", "Compté": "Counted", "+ Versement": "+ Payment", "Tous": "All", "Note (facultatif)": "Note (optional)", "Montant (CHF)": "Amount (CHF)", "Soldé ✓": "Settled ✓", "Supprimer cette dette et ses versements ?": "Delete this debt and its payments?", "Retirer ce versement ?": "Remove this payment?", "⬇ Détail par responsable (CSV)": "⬇ Detail by owner (CSV)", "Enreg. (h)": "Rec. (h)", "Mix": "Mix", "Prod": "Prod", "Autres": "Other", "Part du facturé": "Share of invoiced", "Quantité": "Quantity", "Prix unitaire": "Unit price", "E-mail du client": "Client e-mail", "Lien CRM": "CRM link", "Adresse du client (pour la facture)": "Client address (for the invoice)", "🧾 Générer la facture": "🧾 Generate invoice", "🖨 Imprimer / PDF": "🖨 Print / PDF", "✉ Envoyer par e-mail": "✉ Send by e-mail", "🧾 Factures": "🧾 Invoices", "Coordonnées sur les factures": "Details shown on invoices", "Nom de l'entreprise": "Company name", "Rue": "Street", "N°": "No.", "NPA": "Postcode", "Ville": "City", "E-mail": "E-mail", "Téléphone": "Phone", "N° IDE / TVA (ex. CHE-123.456.789 TVA)": "UID / VAT no. (e.g. CHE-123.456.789 VAT)", "IBAN (pour la QR-facture)": "IBAN (for the QR-bill)", "TVA ajoutée sur les factures (%)": "VAT added on invoices (%)", "À payer par le client": "To be paid by the client", "sans TVA": "no VAT", "Sans TVA (le prix est final, pas de TVA facturée)": "No VAT (final price, no VAT charged)", "Enregistrement heures creuses": "Off-peak recording", "Prix hors TVA (CHF)": "Price excl. VAT (CHF)", "Vidéo": "Video", "Session sans ingénieur": "Session without engineer", "🔑 Sans ingénieur": "🔑 Without engineer", "Facturé au client, mais hors parts des responsables et hors remboursements": "Billed to the client, but excluded from owners' shares and reimbursements", "Beatmaking": "Beatmaking", "Vocal tuning / coaching": "Vocal tuning / coaching", "Direction artistique": "Artistic direction", "Prod / beatmaking (exception)": "Prod / beatmaking (exception)", "Projet sur devis": "Quoted project", "Projet EP": "EP project", "🎬 Secteur vidéo": "🎬 Video department", "Facturé au client, mais hors parts des responsables (secteur musique)": "Billed to the client, but excluded from owners' shares (music department)", "Prestations qui remboursent": "Services that reimburse", "Au choix : je coche les prestations": "Hand-picked: I tick the services", "Prioritaire : le revenu des sessions rembourse d'abord la dette": "Priority: session revenue repays the debt first", "Automatique : tout le revenu depuis une date": "Automatic: all revenue since a date", "Compté": "Counted", "Délai de paiement (jours)": "Payment term (days)", "Texte en bas de facture (facultatif)": "Invoice footer text (optional)", "⬇ Factures (CSV)": "⬇ Invoices (CSV)", "Aucune facture pour l'instant.": "No invoices yet.", "Par": "By", "Ouvrir": "Open", "Facture": "Invoice", "Ouvrir dans le CRM": "Open in the CRM", "Enregistre d'abord la demande, puis génère la facture.": "Save the request first, then generate the invoice.", "Indique d'abord le prix total.": "Enter the total price first.", "Adresse e-mail invalide, ex. nom@exemple.ch": "Invalid e-mail address, e.g. name@example.ch", "Le lien CRM doit commencer par https://": "The CRM link must start with https://", "✓ IBAN valide": "✓ Valid IBAN", "⚠ IBAN invalide": "⚠ Invalid IBAN", "Pour un PDF : Imprimer → « Enregistrer en PDF ».": "For a PDF: Print → “Save as PDF”.", "Le NPA doit avoir 4 chiffres": "The postcode must have 4 digits", "Annulées": "Cancelled",
+  "Nouvelle": "New", "En cours": "In progress", "En attente": "On hold", "Confirmée": "Confirmed", "Terminée": "Finished", "Annulée": "Cancelled", "Session confirmée": "Confirmed session", "💰 Prestations, prix & paiement": "💰 Services, price & payment", "+ Prestation": "+ Service", "Fait par…": "Done by…", "Calculé à partir des prestations": "Calculated from the services", "Nom de la prestation": "Service name", "Enregistrement": "Recording", "Mix basique": "Basic mix", "Mix Pro": "Pro mix", "Master": "Master", "Prod sur mesure": "Custom production", "Autre (prix libre, remise…)": "Other (free price, discount…)", "Non détaillé": "Not itemised", "Tarifs des prestations (CHF)": "Service rates (CHF)", "🔁 Remboursements": "🔁 Reimbursements", "💸 Parts & remboursements": "💸 Shares & reimbursements", "Parts des responsables": "Owners' shares", "🔎 Contrôles": "🔎 Checks", "👥 Suivi clients": "👥 Client follow-up", "+ Nouveau contact": "+ New contact", "Rechercher un client, un commentaire…": "Search a client, a comment…", "Tous": "All", "🔔 À relancer": "🔔 To follow up", "📞 À contacter": "📞 To contact", "⏳ Attente de réponse": "⏳ Waiting for reply", "💬 En discussion": "💬 In discussion", "🔁 Veut revenir": "🔁 Wants to come back", "⭐ Client fidèle": "⭐ Loyal client", "✖ Pas intéressé": "✖ Not interested", "— Pas encore suivi": "— Not followed yet", "— Pas encore suivis": "— Not followed yet", "Statut & actions": "Status & actions", "Prochaine action": "Next action", "Dernier commentaire": "Last comment", "Sessions": "Sessions", "Aucun client pour ce filtre.": "No client for this filter.", "📅 Réservations du client": "📅 Client bookings", "Statut": "Status", "Qui s'en occupe": "Who handles it", "Actions": "Actions", "Date de relance": "Follow-up date", "Contact": "Contact", "Supprimer le suivi": "Delete follow-up", "Commentaires": "Comments", "Ajouter": "Add", "Aucun commentaire pour l'instant.": "No comments yet.", "Commentaire ajouté": "Comment added", "Supprimer ce commentaire ?": "Delete this comment?", "Supprimer le suivi et les commentaires de ce client ?": "Delete this client's follow-up and comments?", "Nom du client ou du contact": "Client or contact name", "Ouvrir le suivi →": "Open follow-up →", "Veut revenir": "Wants to come back", "À contacter": "To contact", "Relancer": "Follow up", "Envoyer un devis": "Send a quote", "Proposer une formule": "Offer a package", "Envoyer les fichiers": "Send the files", "Demander un avis": "Ask for a review", "Inviter à un événement": "Invite to an event", "Exclure": "Exclude", "↩ Remettre": "↩ Put back", "exclue de la dette": "excluded from the debt", "remise dans la dette": "put back in the debt", "Ne pas compter cette session pour cette dette": "Do not count this session for this debt", "Titre de la session (facultatif), ex. : voix titre 2": "Session title (optional), e.g. vocals track 2", "Titre de la session": "Session title", "depuis le début": "since the start", "Rembourse avec": "Repays with", "100 % du montant des prestations": "100 % of the services amount", "La part du responsable seulement (30 / 40 / 50 %)": "Only the owner's share (30 / 40 / 50 %)", "ℹ️ Aide": "ℹ️ Help", "Afficher / masquer les explications": "Show / hide explanations", "À verser": "To pay", "📅 Réservations": "📅 Bookings", "Versements par mois": "Payouts by month", "Total généré": "Total generated", "Total versé": "Total paid", "Reste à verser": "Left to pay", "Reste à lui verser": "Left to pay them", "Trop versé": "Overpaid", "Généré": "Generated", "Versé": "Paid", "En attente du client": "Waiting for the client", "Mois": "Month", "Musique HT": "Music excl. VAT", "Rembourse une dette": "Repays a debt", "Part responsable": "Owner share", "Part NoName": "NoName share", "Paiement client": "Client payment", "Pas encore payé": "Not paid yet", "Historique des versements": "Payout history", "Versé le": "Paid on", "Pour le mois": "For month", "Déjà vérifiés": "Already checked", "✓ Vérifié": "✓ Checked", "↩ Rouvrir": "↩ Reopen", "Master prix préférentiel": "Master (preferential price)", "Prod sur mesure (exception)": "Custom production (exception)", "Supprimer la facture": "Delete invoice", "Son numéro ne sera pas réutilisé.": "Its number will not be reused.", "supprimée": "deleted", "Montant TTC": "Amount incl. VAT", "Supprimer cette facture": "Delete this invoice", "Détail par session": "Detail by session", "Formule": "Package", "Prix HT": "Price excl. VAT", "Remboursement": "Reimbursement", "Parts responsables": "Owners' shares", "À lui verser (client a payé)": "To pay them (client has paid)", "✓ Versé": "✓ Paid", "Montant versé à": "Amount paid to", "Annuler ce versement ?": "Cancel this payment?", "Aucun versement enregistré.": "No payments recorded.", "Parts des responsables (%)": "Owners' shares (%)", "Formule simple": "Simple package", "Avec mix / master / > heures": "With mix / master / > hours", "Formule simple : max. d'heures": "Simple package: max. hours", "🔁 Remboursements à NoName": "🔁 Reimbursements to NoName", "⬇ Remboursements (CSV)": "⬇ Reimbursements (CSV)", "+ Nouvelle dette": "+ New debt", "Total dû à NoName": "Total owed to NoName", "Déjà remboursé": "Already reimbursed", "Reste à rembourser": "Left to reimburse", "Nouvelle dette envers NoName": "New debt to NoName", "Modifier la dette": "Edit debt", "Libellé *": "Label *", "Session / client concerné (facultatif)": "Related session / client (optional)", "Tarif (CHF / h)": "Rate (CHF / h)", "Montant dû (CHF) *": "Amount owed (CHF) *", "Revenus comptés à partir du": "Revenue counted from", "Part du revenu remboursée (%)": "Share of revenue used (%)", "Revenu pris en compte": "Revenue taken into account", "Encaissé (payé par le client)": "Collected (paid by the client)", "Répartition": "Split", "Commune : tout le revenu des responsables compte": "Shared: all owners' revenue counts", "Parts égales : chacun rembourse sa part avec son revenu": "Equal shares: each repays their share with their revenue", "Responsables concernés": "Owners concerned", "Note": "Note", "Annuler": "Cancel", "✏ Modifier": "✏ Edit", "Sa part": "Their share", "Revenu compté": "Revenue counted", "Revenu compté (HT)": "Revenue counted (excl. VAT)", "Montant HT": "Amount excl. VAT", "Facturé HT": "Invoiced excl. VAT", "Encaissé HT": "Collected excl. VAT", "Remboursé (sessions)": "Reimbursed (sessions)", "Versé à la main": "Paid manually", "Contribution": "Contribution", "Fait par": "Done by", "Compté": "Counted", "+ Versement": "+ Payment", "Tous": "All", "Note (facultatif)": "Note (optional)", "Montant (CHF)": "Amount (CHF)", "Soldé ✓": "Settled ✓", "Supprimer cette dette et ses versements ?": "Delete this debt and its payments?", "Retirer ce versement ?": "Remove this payment?", "⬇ Détail par responsable (CSV)": "⬇ Detail by owner (CSV)", "Enreg. (h)": "Rec. (h)", "Mix": "Mix", "Prod": "Prod", "Autres": "Other", "Part du facturé": "Share of invoiced", "Quantité": "Quantity", "Prix unitaire": "Unit price", "E-mail du client": "Client e-mail", "Lien CRM": "CRM link", "Adresse du client (pour la facture)": "Client address (for the invoice)", "🧾 Générer la facture": "🧾 Generate invoice", "🖨 Imprimer / PDF": "🖨 Print / PDF", "✉ Envoyer par e-mail": "✉ Send by e-mail", "🧾 Factures": "🧾 Invoices", "Coordonnées sur les factures": "Details shown on invoices", "Nom de l'entreprise": "Company name", "Rue": "Street", "N°": "No.", "NPA": "Postcode", "Ville": "City", "E-mail": "E-mail", "Téléphone": "Phone", "N° IDE / TVA (ex. CHE-123.456.789 TVA)": "UID / VAT no. (e.g. CHE-123.456.789 VAT)", "IBAN (pour la QR-facture)": "IBAN (for the QR-bill)", "TVA ajoutée sur les factures (%)": "VAT added on invoices (%)", "À payer par le client": "To be paid by the client", "sans TVA": "no VAT", "Sans TVA (le prix est final, pas de TVA facturée)": "No VAT (final price, no VAT charged)", "Enregistrement heures creuses": "Off-peak recording", "Prix hors TVA (CHF)": "Price excl. VAT (CHF)", "Vidéo": "Video", "Session sans ingénieur": "Session without engineer", "🔑 Sans ingénieur": "🔑 Without engineer", "Facturé au client, mais hors parts des responsables et hors remboursements": "Billed to the client, but excluded from owners' shares and reimbursements", "Beatmaking": "Beatmaking", "Vocal tuning / coaching": "Vocal tuning / coaching", "Direction artistique": "Artistic direction", "Prod / beatmaking (exception)": "Prod / beatmaking (exception)", "Projet sur devis": "Quoted project", "Projet EP": "EP project", "🎬 Secteur vidéo": "🎬 Video department", "Facturé au client, mais hors parts des responsables (secteur musique)": "Billed to the client, but excluded from owners' shares (music department)", "Prestations qui remboursent": "Services that reimburse", "Au choix : je coche les prestations": "Hand-picked: I tick the services", "Prioritaire : le revenu des sessions rembourse d'abord la dette": "Priority: session revenue repays the debt first", "Automatique : tout le revenu depuis une date": "Automatic: all revenue since a date", "Compté": "Counted", "Délai de paiement (jours)": "Payment term (days)", "Texte en bas de facture (facultatif)": "Invoice footer text (optional)", "⬇ Factures (CSV)": "⬇ Invoices (CSV)", "Aucune facture pour l'instant.": "No invoices yet.", "Par": "By", "Ouvrir": "Open", "Facture": "Invoice", "Ouvrir dans le CRM": "Open in the CRM", "Enregistre d'abord la demande, puis génère la facture.": "Save the request first, then generate the invoice.", "Indique d'abord le prix total.": "Enter the total price first.", "Adresse e-mail invalide, ex. nom@exemple.ch": "Invalid e-mail address, e.g. name@example.ch", "Le lien CRM doit commencer par https://": "The CRM link must start with https://", "✓ IBAN valide": "✓ Valid IBAN", "⚠ IBAN invalide": "⚠ Invalid IBAN", "Pour un PDF : Imprimer → « Enregistrer en PDF ».": "For a PDF: Print → “Save as PDF”.", "Le NPA doit avoir 4 chiffres": "The postcode must have 4 digits", "Annulées": "Cancelled",
   "Rechercher un client, une demande…": "Search a client, a request…", "Tous les responsables": "All owners", "⚠ Non assignées": "⚠ Unassigned", "⚠ À assigner": "⚠ Unassigned", "À assigner": "Unassigned", "à assigner": "unassigned",
   "Tri : prochaine session": "Sort: next session", "Tri : dernière modification": "Sort: last change", "Tri : dernier contact": "Sort: last contact", "Tri : client A → Z": "Sort: client A → Z", "Tri : reste à payer": "Sort: amount due", "Tri : date de fin (récentes d'abord)": "Sort: end date (newest first)",
   "Trier": "Sort", "Filtrer par responsable": "Filter by owner",
@@ -1560,7 +1602,7 @@ async function charger() {
     items = demoLoad() || demoSeed();
     demoSave();
   }
-  await Promise.all([chargerPaiements(), chargerFacturation(), chargerRemb(), chargerParts()]);
+  await Promise.all([chargerPaiements(), chargerFacturation(), chargerRemb(), chargerParts(), chargerSuivi()]);
   render();
 }
 
@@ -1626,6 +1668,11 @@ function abonnerTempsReel() {
       marquer(p.new, local);
       render(true);
       if (editId === p.new.id) { $("d-info").textContent = infoLine(p.new) + " · modifiée par un membre"; $("e-paye").value = num(p.new.paye) || ""; majPaybox(); }
+    })
+    .on("postgres_changes", { event: "*", schema: "public", table: "suivi_clients" }, (p) => {
+      if (p.eventType === "DELETE") suivis = suivis.filter((x) => x.id !== p.old.id);
+      else suivis = [p.new, ...suivis.filter((x) => x.id !== p.new.id)];
+      renderSuivi(); renderSuiviFiche(); renderClient();
     })
     .on("postgres_changes", { event: "*", schema: "public", table: "paiements" }, (p) => {
       if (p.eventType === "DELETE") paiements = paiements.filter((x) => x.id !== p.old.id);
@@ -2070,7 +2117,10 @@ function renderClient() {
 
   const coord = (k) => dem.map((i) => i[k]).find((v) => v && v.trim()) || "";
   const em = coord("email"), adr = coord("adresse"), crm = urlSure(coord("crm_url"));
+  const svc = suivis.find((x) => cleNom(x.client) === cleNom(nomClient(dem)));
+  const svLigne = `<div class="cl-coord"><span>👥 <b>${esc(svStatut(svc?.statut).l)}</b>${svc?.prochaine_action ? " · " + esc(svc.prochaine_action) : ""}${svc?.date_relance ? " · 🔔 " + fmtDate(svc.date_relance) : ""}${svc?.commentaires?.length ? ` · « ${esc(svc.commentaires[svc.commentaires.length - 1].texte.slice(0, 80))} »` : ""}</span><a href="#" data-ouvrir-suivi>Ouvrir le suivi →</a></div>`;
   $("cl-body").innerHTML = `
+    ${svLigne}
     ${em || adr || crm ? `<div class="cl-coord">${em ? `<span>✉ <a href="mailto:${esc(em)}">${esc(em)}</a></span>` : ""}${adr ? `<span>📍 ${esc(adr.replace(/\s*\n\s*/g, ", "))}</span>` : ""}${crm ? `<a href="${esc(crm)}" target="_blank" rel="noopener noreferrer">↗ CRM</a>` : ""}</div>` : ""}
     <div class="cl-sum">
       <div class="card kpi"><div class="v">${aVenir.length}</div><div class="l">Session${aVenir.length > 1 ? "s" : ""} à venir · ${sessions.length} au total</div></div>
@@ -2191,6 +2241,7 @@ function render(anim = false) {
   renderClient();
   renderAdmin();
   renderParts();
+  renderSuivi(); renderSuiviFiche();
 }
 
 function allerAuMois(s) { const d = parse(s); mois = new Date(d.getFullYear(), d.getMonth(), 1); }
@@ -2656,6 +2707,23 @@ $("e-pay-liste").addEventListener("click", async (e) => {
 });
 $("e-crm").oninput = majCrm;
 window.addEventListener("hashchange", afficherPage);
+$("sv-chips").addEventListener("click", (e) => { const b = e.target.closest("[data-svf]"); if (b) { svF.statut = b.dataset.svf; renderSuivi(); } });
+$("sv-q").addEventListener("input", (e) => { svF.q = e.target.value; renderSuivi(); });
+$("sv-resp").innerHTML = `<option value="">Tous les responsables</option>` + RESPS.map((r) => `<option>${r.v}</option>`).join("");
+$("sv-resp").addEventListener("change", (e) => { svF.resp = e.target.value; renderSuivi(); });
+$("sv-liste").addEventListener("click", (e) => { const tr_ = e.target.closest("[data-sv]"); if (tr_) ouvrirSuivi(tr_.dataset.sv); });
+$("sv-new").onclick = () => { const n = prompt(tr("Nom du client ou du contact")); if (n && n.trim()) ouvrirSuivi(n.trim()); };
+$("sv-close").onclick = fermerSuivi;
+$("sv-fiche").onclick = () => { const n = svOuvert; fermerSuivi(); ouvrirClient(n); };
+$("cl-body").addEventListener("click", (e) => { const a = e.target.closest("[data-ouvrir-suivi]"); if (a) { e.preventDefault(); e.stopPropagation(); const n = $("cl-title").textContent; fermerClient(); ouvrirSuivi(n); } }, true);
+$("sv-body").addEventListener("click", (e) => {
+  const a = e.target.closest("[data-act]"); if (a) { a.classList.toggle("on"); return; }
+  if (e.target.closest("#sv-com-btn")) return ajouterCommentaire();
+  if (e.target.closest("#sv-suppr")) return supprimerSuivi();
+  const cs = e.target.closest("[data-com-suppr]"); if (cs) return supprimerCommentaire(cs.dataset.comSuppr);
+});
+$("sv-body").addEventListener("submit", (e) => { if (e.target.id === "sv-form") { e.preventDefault(); ecrireSuivi(svOuvert, lireSuiviForm(), tr("Enregistré")); } });
+$("sv-body").addEventListener("keydown", (e) => { if (e.target.id === "sv-com" && e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); ajouterCommentaire(); } });
 try { document.body.classList.toggle("aide", localStorage.getItem("noname-aide") === "1"); } catch {}
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".aide-btn")) return;
@@ -2720,6 +2788,7 @@ $("e-client").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !document.querySelector(".flatpickr-calendar.open")) {
     if (!$("facture").classList.contains("hidden")) fermerFacture();
+    else if (!$("suivibox").classList.contains("hidden") && $("drawer").classList.contains("hidden") && $("clientbox").classList.contains("hidden")) fermerSuivi();
     else if (!$("drawer").classList.contains("hidden")) fermer();
     else if (!$("daybox").classList.contains("hidden")) fermerJour();
     else if (!$("clientbox").classList.contains("hidden")) fermerClient();
@@ -3434,6 +3503,138 @@ function exporterRemb() {
     dettes.flatMap((x) => x.resps.map((r) => [x.d.libelle, x.d.client, x.montant.toFixed(2), x.rembourse.toFixed(2), x.reste.toFixed(2), r, x.parResp[r].revenu.toFixed(2), x.parResp[r].auto.toFixed(2), x.parResp[r].manuel.toFixed(2)])));
 }
 
+// ---------- Suivi clients (actions, relances, commentaires) ----------
+const SV_STATUTS = [
+  { v: "a-contacter", l: "📞 À contacter", c: "var(--accent)" },
+  { v: "attente", l: "⏳ Attente de réponse", c: "var(--warn)" },
+  { v: "discussion", l: "💬 En discussion", c: "var(--info)" },
+  { v: "veut-revenir", l: "🔁 Veut revenir", c: "var(--ok)" },
+  { v: "fidele", l: "⭐ Client fidèle", c: "var(--ok)" },
+  { v: "pas-interesse", l: "✖ Pas intéressé", c: "var(--muted)" },
+];
+const SV_ACTIONS = ["Veut revenir", "À contacter", "Relancer", "Envoyer un devis", "Proposer une formule", "Envoyer les fichiers", "Demander un avis", "Inviter à un événement"];
+const svStatut = (v) => SV_STATUTS.find((x) => x.v === v) || { v: "", l: "— Pas encore suivi", c: "var(--muted)" };
+let suivis = [], svF = { statut: "", resp: "", q: "" }, svOuvert = null;
+const SV_KEY = "noname-suivi";
+const cleNom = (n) => (n || "").trim().toLowerCase();
+async function chargerSuivi() {
+  if (!sb) { try { suivis = JSON.parse(localStorage.getItem(SV_KEY)) || []; } catch { suivis = []; } return; }
+  try { const { data, error } = await sb.from("suivi_clients").select("*").order("maj_le", { ascending: false }); if (!error) suivis = data || []; } catch {}
+}
+// Tous les clients : ceux suivis + ceux des réservations (non suivis pour l'instant)
+function clientsSuivi() {
+  const map = new Map();
+  for (const sv of suivis) map.set(cleNom(sv.client), { nom: sv.client, sv, dem: [] });
+  for (const i of items) {
+    const k = cleNom(i.client || i.titre); if (!k) continue;
+    const e = map.get(k) || { nom: (i.client || i.titre).trim(), sv: null, dem: [] };
+    e.dem.push(i); map.set(k, e);
+  }
+  const t = today();
+  return [...map.values()].map((e) => {
+    const sess = e.dem.flatMap(sessionsDe).sort();
+    const facture = e.dem.filter((i) => i.statut !== "annulee").reduce((a, i) => a + (num(i.prix) || 0), 0);
+    const coms = e.sv?.commentaires || [];
+    const rel = e.sv?.date_relance || "";
+    return { ...e, nom: e.dem.length ? nomClient(e.dem) || e.nom : e.nom, derniere: sess.filter((d) => d <= t).slice(-1)[0] || "", prochaine: sess.find((d) => d > t) || "",
+      facture, dernierCom: coms[coms.length - 1] || null, rel, retard: rel && rel < t, auj: rel === t,
+      activite: [e.sv?.maj_le || "", ...e.dem.map((i) => i.maj_le || "")].sort().slice(-1)[0] || "" };
+  });
+}
+function renderSuivi() {
+  if ($("page-suivi").classList.contains("hidden")) return;
+  const tous = clientsSuivi(), t = today();
+  const aRelancer = tous.filter((c) => c.rel && c.rel <= t && c.sv?.statut !== "pas-interesse");
+  const chips = [{ v: "", l: "Tous", n: tous.length }, { v: "relancer", l: "🔔 À relancer", n: aRelancer.length },
+    ...SV_STATUTS.map((x) => ({ v: x.v, l: x.l, n: tous.filter((c) => c.sv?.statut === x.v).length })), { v: "non-suivi", l: "— Pas encore suivis", n: tous.filter((c) => !c.sv).length }];
+  $("sv-chips").innerHTML = chips.map((c) => `<button type="button" class="chip ${svF.statut === c.v ? "active" : ""}" data-svf="${c.v}">${esc(c.l)}<span class="n">${c.n}</span></button>`).join("");
+  const q = svF.q.trim().toLowerCase();
+  const liste = tous.filter((c) => {
+    if (svF.statut === "relancer" && !aRelancer.includes(c)) return false;
+    if (svF.statut === "non-suivi" && c.sv) return false;
+    if (svF.statut && !["relancer", "non-suivi"].includes(svF.statut) && c.sv?.statut !== svF.statut) return false;
+    if (svF.resp && (c.sv?.resp || c.dem[c.dem.length - 1]?.resp || "") !== svF.resp) return false;
+    if (q && ![c.nom, c.sv?.prochaine_action, c.sv?.contact, ...(c.sv?.actions || []), ...(c.sv?.commentaires || []).map((x) => x.texte)].join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a, b) => (b.retard - a.retard) || (b.auj - a.auj) || ((a.rel || "9999") .localeCompare(b.rel || "9999")) || (!!b.sv - !!a.sv) || b.activite.localeCompare(a.activite));
+  $("sv-liste").innerHTML = liste.length ? `<div class="card side-list"><table class="ad-table sv-table"><thead><tr><th>Client</th><th>Statut & actions</th><th>Prochaine action</th><th>Dernier commentaire</th><th>Sessions</th></tr></thead><tbody>
+    ${liste.map((c) => { const st = svStatut(c.sv?.statut), resp = c.sv?.resp || c.dem[c.dem.length - 1]?.resp || "";
+      return `<tr class="${c.retard ? "retard" : ""}" data-sv="${esc(c.nom)}">
+        <td><b translate="no">${esc(c.nom)}</b>${resp ? `<br><span class="pill r" style="--rc:${respCouleur(resp)};font-size:12px;padding:1px 8px">${esc(resp)}</span>` : ""}</td>
+        <td><span class="sv-st" style="--c:${st.c}">${esc(st.l)}</span><br>${(c.sv?.actions || []).map((a) => `<span class="sv-tag">${esc(a)}</span>`).join("")}</td>
+        <td>${c.sv?.prochaine_action ? esc(c.sv.prochaine_action) : '<span class="none">—</span>'}${c.rel ? `<div class="sv-rel ${c.retard ? "retard" : c.auj ? "auj" : ""}">🔔 ${c.retard ? "en retard · " : c.auj ? "aujourd'hui · " : ""}${fmtDate(c.rel)}</div>` : ""}</td>
+        <td class="sv-com">${c.dernierCom ? `${esc(c.dernierCom.texte.length > 140 ? c.dernierCom.texte.slice(0, 140) + "…" : c.dernierCom.texte)}<small>${esc(c.dernierCom.par || "")} · ${fmtDate(c.dernierCom.le.slice(0, 10))}</small>` : '<span class="none">—</span>'}</td>
+        <td><small>${c.derniere ? "Dernière : " + fmtDate(c.derniere) : ""}${c.prochaine ? `${c.derniere ? "<br>" : ""}Prochaine : <b>${fmtDate(c.prochaine)}</b>` : ""}${c.facture ? `<br>${chf(c.facture)} HT` : ""}</small></td></tr>`; }).join("")}
+  </tbody></table></div>` : `<div class="card" style="padding:16px"><div class="none">Aucun client pour ce filtre.</div></div>`;
+}
+function ouvrirSuivi(nom) {
+  svOuvert = nom; $("suivibox").classList.remove("hidden"); renderSuiviFiche();
+  setTimeout(() => $("sv-com")?.focus(), 30);
+}
+function fermerSuivi() { $("suivibox").classList.add("hidden"); svOuvert = null; }
+function renderSuiviFiche() {
+  if (!svOuvert || $("suivibox").classList.contains("hidden")) return;
+  const c = clientsSuivi().find((x) => cleNom(x.nom) === cleNom(svOuvert)) || { nom: svOuvert, sv: null, dem: [] };
+  const sv = c.sv || {}, coms = [...(sv.commentaires || [])].reverse();
+  const resp = sv.resp || c.dem[c.dem.length - 1]?.resp || "";
+  $("sv-title").textContent = c.nom;
+  $("sv-fiche").classList.toggle("hidden", !c.dem.length);
+  $("sv-body").innerHTML = `
+    <form class="sv-form" id="sv-form">
+      <div class="field"><label for="sv-statut">Statut</label><select id="sv-statut">${SV_STATUTS.map((x) => `<option value="${x.v}" ${x.v === (sv.statut || "a-contacter") ? "selected" : ""}>${x.l}</option>`).join("")}</select></div>
+      <div class="field"><label for="sv-r">Qui s'en occupe</label><select id="sv-r"><option value="">—</option>${RESPS.map((r) => `<option ${r.v === resp ? "selected" : ""}>${r.v}</option>`).join("")}</select></div>
+      <div class="field tout"><label>Actions</label><div class="sv-actions" id="sv-acts">${SV_ACTIONS.map((a) => `<button type="button" class="${(sv.actions || []).includes(a) ? "on" : ""}" data-act="${esc(a)}">${esc(a)}</button>`).join("")}</div></div>
+      <div class="field"><label for="sv-pa">Prochaine action</label><input type="text" id="sv-pa" value="${esc(sv.prochaine_action || "")}" placeholder="Ex. : l'appeler pour caler la prochaine session"></div>
+      <div class="field"><label for="sv-rel">Date de relance</label><input type="date" id="sv-rel" value="${sv.date_relance || ""}"></div>
+      <div class="field tout"><label for="sv-ct">Contact</label><input type="text" id="sv-ct" value="${esc(sv.contact || c.dem.map((i) => i.email || i.contact).find(Boolean) || "")}" placeholder="tél, e-mail, @insta…"></div>
+      <div class="tout" style="display:flex;justify-content:flex-end;gap:8px">${estAdmin && c.sv ? `<button type="button" class="btn danger" id="sv-suppr">Supprimer le suivi</button>` : ""}<button class="btn primary" type="submit">Enregistrer</button></div>
+    </form>
+    <p class="section-title" style="margin:18px 0 6px">Commentaires (${coms.length})</p>
+    <div class="update-row"><textarea id="sv-com" rows="2" style="min-height:0" placeholder="Ex. : Elle doit encore nous contacter quand elle veut revenir"></textarea><button class="btn small primary" id="sv-com-btn" type="button">Ajouter</button></div>
+    <div class="sv-fil">${coms.map((x) => `<div class="sv-c"><small><b>${esc(x.par || "—")}</b> ${fmtDateHeure(new Date(x.le))}${estAdmin || x.par === userEmail ? `<button type="button" data-com-suppr="${esc(x.id)}" title="Supprimer ce commentaire">✕</button>` : ""}</small><p>${esc(x.texte)}</p></div>`).join("") || `<div class="none">Aucun commentaire pour l'instant.</div>`}</div>`;
+}
+async function ecrireSuivi(nom, patch, msg) {
+  if (sb) await chargerSuivi();
+  const ex = suivis.find((x) => cleNom(x.client) === cleNom(nom));
+  const ligne = { ...patch, maj_le: new Date().toISOString(), modifie_par: userEmail || "" };
+  if (sb) {
+    const { data, error } = ex ? await sb.from("suivi_clients").update(ligne).eq("id", ex.id).select().single()
+      : await sb.from("suivi_clients").insert({ client: nom.trim(), statut: "a-contacter", ...ligne }).select().single();
+    if (error) { toast("Erreur : " + error.message); return false; }
+    suivis = [data, ...suivis.filter((x) => x.id !== data.id)];
+  } else {
+    if (ex) Object.assign(ex, ligne); else suivis.unshift({ id: "s" + Date.now(), client: nom.trim(), statut: "a-contacter", actions: [], commentaires: [], cree_le: new Date().toISOString(), ...ligne });
+    try { localStorage.setItem(SV_KEY, JSON.stringify(suivis)); } catch {}
+  }
+  renderSuivi(); renderSuiviFiche(); renderClient(); if (msg) toast(msg);
+  return true;
+}
+function lireSuiviForm() {
+  return { statut: $("sv-statut").value, resp: $("sv-r").value, prochaine_action: $("sv-pa").value.trim(), date_relance: $("sv-rel").value || null, contact: $("sv-ct").value.trim(),
+    actions: [...document.querySelectorAll("#sv-acts .on")].map((b) => b.dataset.act) };
+}
+async function ajouterCommentaire() {
+  const texte = $("sv-com").value.trim(); if (!texte) { $("sv-com").focus(); return; }
+  if (sb) await chargerSuivi();
+  const ex = suivis.find((x) => cleNom(x.client) === cleNom(svOuvert));
+  const com = { id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), le: new Date().toISOString(), par: userEmail || "", texte };
+  const patch = { commentaires: [...(ex?.commentaires || []), com], ...(ex ? {} : lireSuiviForm()) };
+  if (await ecrireSuivi(svOuvert, patch, tr("Commentaire ajouté"))) setTimeout(() => $("sv-com")?.focus(), 30);
+}
+async function supprimerCommentaire(id) {
+  if (!confirm(tr("Supprimer ce commentaire ?"))) return;
+  if (sb) await chargerSuivi();
+  const ex = suivis.find((x) => cleNom(x.client) === cleNom(svOuvert)); if (!ex) return;
+  await ecrireSuivi(svOuvert, { commentaires: (ex.commentaires || []).filter((x) => x.id !== id) });
+}
+async function supprimerSuivi() {
+  const ex = suivis.find((x) => cleNom(x.client) === cleNom(svOuvert)); if (!ex || !confirm(tr("Supprimer le suivi et les commentaires de ce client ?"))) return;
+  if (sb) { const { error } = await sb.from("suivi_clients").delete().eq("id", ex.id); if (error) { toast("Erreur : " + error.message); return; } }
+  suivis = suivis.filter((x) => x.id !== ex.id);
+  if (!sb) { try { localStorage.setItem(SV_KEY, JSON.stringify(suivis)); } catch {} }
+  fermerSuivi(); renderSuivi(); renderClient();
+}
+
 // ---------- Parts des responsables ----------
 // Formule simple (enregistrement ≤ 2 h, sans mix ni master) : 30 % au responsable, 70 % à NoName.
 // Avec mix, master ou plus de 2 h d'enregistrement : 40 % / 60 %. Exception : prod sur mesure 50 % / 50 %.
@@ -3512,12 +3713,16 @@ function calculerParts() {
 // Page « Parts & remboursements » (page à part, comme l'accueil)
 let ptOnglet = "parts";
 const pageParts = () => location.hash === "#parts";
+const PAGES = { "#parts": "parts", "#suivi": "suivi" };
 function afficherPage() {
-  const parts = pageParts() && !$("app").classList.contains("hidden");
-  $("page-parts").classList.toggle("hidden", !parts);
-  document.querySelector("#app > .layout").classList.toggle("hidden", parts);
-  document.querySelectorAll("#pages [data-page]").forEach((a) => a.classList.toggle("on", a.dataset.page === (parts ? "parts" : "accueil")));
-  if (parts) { renderParts(); window.scrollTo(0, 0); }
+  const page = $("app").classList.contains("hidden") ? "accueil" : PAGES[location.hash] || "accueil";
+  $("page-parts").classList.toggle("hidden", page !== "parts");
+  $("page-suivi").classList.toggle("hidden", page !== "suivi");
+  document.querySelector("#app > .layout").classList.toggle("hidden", page !== "accueil");
+  document.querySelectorAll("#pages [data-page]").forEach((a) => a.classList.toggle("on", a.dataset.page === page));
+  if (page === "parts") renderParts();
+  if (page === "suivi") renderSuivi();
+  if (page !== "accueil") window.scrollTo(0, 0);
 }
 const nomPart = (r) => `<span class="pill r" style="--rc:${r === "À assigner" ? "var(--danger)" : respCouleur(r)}">${esc(r)}</span>`;
 function renderParts() {
@@ -3854,7 +4059,7 @@ majBoutonsTheme();
 
 // ---------- Fenêtre au premier plan : bloque le défilement de la page derrière ----------
 let verrouY = 0;
-const FENETRES = ["bigcal", "clientbox", "adminbox", "daybox", "drawer", "facture"];
+const FENETRES = ["bigcal", "clientbox", "adminbox", "daybox", "drawer", "facture", "suivibox"];
 function majVerrou() {
   const ouvert = FENETRES.some((id) => $(id) && !$(id).classList.contains("hidden"));
   const deja = document.body.classList.contains("verrou");
